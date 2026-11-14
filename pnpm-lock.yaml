@@ -107,6 +107,9 @@ importers:
       nprogress:
         specifier: ^0.2.0
         version: 0.2.0
+      pako:
+        specifier: ^2.1.0
+        version: 2.2.0
       pinia:
         specifier: ^4.0.3
         version: 4.1.0(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.45(typescript@6.0.3))
