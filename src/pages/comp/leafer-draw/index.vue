@@ -23,7 +23,7 @@ onMounted(() => {
   const app = new App({
     view: 'leafer-box',
     fill: '#333',
-    mode: 'design', // 设计模式
+    type: 'design', // 设计模式
     pixelSnap: true, // 像素对齐
 
     wheel: {
@@ -63,10 +63,13 @@ onMounted(() => {
       skewable: false, // 是否允许倾斜
 
       beforeScale({ target, scaleX, scaleY }) {
-        if (target.width * scaleX < 20 || target.height * scaleY < 20) {
-          const scale_x = Math.max(20 / target.width, scaleX)
-          const scale_y = Math.max(20 / target.height, scaleY)
-          return { scaleX: scale_x, scaleY: scale_y }
+        // 未设置尺寸的元素不参与最小尺寸限制
+        if (target.width && target.height) {
+          if (target.width * scaleX < 20 || target.height * scaleY < 20) {
+            const scale_x = Math.max(20 / target.width, scaleX)
+            const scale_y = Math.max(20 / target.height, scaleY)
+            return { scaleX: scale_x, scaleY: scale_y }
+          }
         }
         return true
       },
@@ -84,8 +87,12 @@ onMounted(() => {
   app.editor.buttons.add(button)
   // 点击删除元素，并取消选择
   button.on(PointerEvent.TAP, () => {
-    if (app.editor.target) app.editor.target.remove()
-    app.editor.target = null
+    if (app.editor.target) {
+      // target 可能为多选数组
+      const targets = Array.isArray(app.editor.target) ? app.editor.target : [app.editor.target]
+      targets.forEach(item => item.remove())
+    }
+    app.editor.target = undefined
   })
 
   const image = new LeaferImage({
@@ -100,10 +107,10 @@ onMounted(() => {
 
   image.once(ImageEvent.LOADED, (e: ImageEvent) => {
     // 根据图片和 app 大小，计算合适的缩放比例
-    const scale = Math.min(app.width / e.image.width, app.height / e.image.height, 1)
+    const scale = Math.min((app.width ?? 0) / (e.image.width ?? 1), (app.height ?? 0) / (e.image.height ?? 1), 1)
 
-    const width = image.width * scale
-    const height = image.height * scale
+    const width = (image.width ?? 0) * scale
+    const height = (image.height ?? 0) * scale
 
     image.set({ width, height })
 
@@ -111,7 +118,7 @@ onMounted(() => {
       width,
       height,
       fill: app.fill, // 必须要有填充色，才能判定拖拽
-    }, app.width / 2 - width / 2, app.height / 2 - height / 2)
+    }, (app.width ?? 0) / 2 - width / 2, (app.height ?? 0) / 2 - height / 2)
 
     box.add(image)
 
@@ -127,7 +134,7 @@ onMounted(() => {
     box.on(DragEvent.DRAG, (e: DragEvent) => {
       if (rect) {
         const { x, y, width, height } = e.getPageBounds()
-        rect.set({ x: x - box.x, y: y - box.y, width, height })
+        rect.set({ x: x - (box.x ?? 0), y: y - (box.y ?? 0), width, height })
       }
     })
     box.on(DragEvent.END, () => {
