@@ -142,7 +142,7 @@ const ref3 = ref<ButtonInstance>()
 </script>
 `
 export const qrcodeStr
-= `<template>
+  = `<template>
   <input v-model="text" type="text" />
   <img :src="qrcode" alt="QR Code" />
 </template>
@@ -175,7 +175,7 @@ onMounted(() => {
 `
 
 export const soundStr
-= `<script setup lang='ts'>
+  = `<script setup lang='ts'>
 
 var sound = new Howl({
   src: ['sound.mp3']

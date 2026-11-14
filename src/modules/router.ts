@@ -1,7 +1,7 @@
 import type { App } from 'vue'
+import { createRouter, createWebHashHistory } from 'vue-router'
 import { addStaticRoutes } from '@/router/add-routes'
 import { routerBeforeEach } from '@/router/router-before-each'
-import { createRouter, createWebHashHistory } from 'vue-router'
 
 // 扩展 RouteMeta 接口
 declare module 'vue-router' {

@@ -25,7 +25,7 @@ export function useSliceUploader() {
     /** 已上传的总字节数 */
     let totalUploadedBytes = 0
     /** 记录每个分片的上传字节数，用于计算总进度 */
-    const uploadedBytesMap = {}
+    const uploadedBytesMap: Record<string, number> = {}
     /** 存储上传结果的数组 */
     const results: any[] = []
     /** 中断上传标志 */
@@ -37,7 +37,7 @@ export function useSliceUploader() {
      * @param {number} chunkIndex - 分片索引
      * @param {number} loaded - 已上传字节数
      */
-    function updateProgress(fileKey, chunkIndex, loaded) {
+    function updateProgress(fileKey: string, chunkIndex: number, loaded: number) {
       const chunkKey = `${fileKey}-${chunkIndex}`
       const prev = uploadedBytesMap[chunkKey] || 0
       uploadedBytesMap[chunkKey] = loaded
@@ -92,7 +92,14 @@ export function useSliceUploader() {
  * @param {Function} triggerAbort - 触发中断上传的函数
  * @returns {Promise} 文件合并结果
  */
-async function sliceFileChunks(file, chunk_size, parallelLimit, onChunkProgress, isAborted, triggerAbort) {
+async function sliceFileChunks(
+  file: File,
+  chunk_size: number,
+  parallelLimit: number,
+  onChunkProgress: (chunkIndex: number, loaded: number, total: number) => void,
+  isAborted: () => boolean,
+  triggerAbort: () => void,
+) {
   /** 总分片数量 */
   const TOTAL_CHUNKS = Math.ceil(file.size / chunk_size)
   /** 唯一文件标识符 */
@@ -173,11 +180,11 @@ async function sliceFileChunks(file, chunk_size, parallelLimit, onChunkProgress,
  * @param {Function} onChunkProgress - 分片上传进度回调
  * @returns {Promise} 上传结果
  */
-async function uploadChunk(chunk, index, fileId, filename, onChunkProgress) {
+async function uploadChunk(chunk: Blob, index: number, fileId: string, filename: string, onChunkProgress: (chunkIndex: number, loaded: number, total: number) => void) {
   // 构建表单数据
   const formData = new FormData()
   formData.append('file', chunk, filename)
-  formData.append('chunkIndex', index)
+  formData.append('chunkIndex', String(index))
   formData.append('fileId', fileId)
 
   // 发送分片上传请求
@@ -185,7 +192,7 @@ async function uploadChunk(chunk, index, fileId, filename, onChunkProgress) {
     timeout: 0, // 不设置超时，避免大文件上传失败
     onUploadProgress: (e) => {
       if (e.lengthComputable && typeof onChunkProgress === 'function') {
-        onChunkProgress(index, e.loaded, e.total)
+        onChunkProgress(index, e.loaded, e.total ?? 0)
       }
     },
   })

@@ -615,7 +615,7 @@ function initWindows() {
     channel: null,
     player: null,
   }))
-  previewPlayers.value = Array.from({ length: totalWindows }, () => null)
+  previewPlayers.value = Array.from({ length: totalWindows }).fill(null)
   previewCanvasRefs.value = []
   previewVideoRefs.value = []
 }

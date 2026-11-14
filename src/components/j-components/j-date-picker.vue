@@ -10,9 +10,9 @@
 </template>
 
 <script setup lang='ts'>
-const value = defineModel({ default: ['', ''] })
-const startTime = defineModel('startTime', { default: '' })
-const endTime = defineModel('endTime', { default: '' })
+const value = defineModel<string[]>({ default: () => ['', ''] })
+const startTime = defineModel<string>('startTime', { default: '' })
+const endTime = defineModel<string>('endTime', { default: '' })
 
 watch(
   value,

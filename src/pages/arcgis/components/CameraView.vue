@@ -8,6 +8,8 @@
 </template>
 
 <script setup lang="ts">
+import Point from '@arcgis/core/geometry/Point'
+
 const { baseInfo } = defineProps<{
   baseInfo: {
     position: {
@@ -97,9 +99,12 @@ function fovToZoom(fov: number) {
 }
 
 // 设置地图相机
-function setMapCamera({ position, heading, tilt, fov } = {}) {
+function setMapCamera({ position, heading, tilt, fov }: { position?: number[], heading?: number, tilt?: number, fov?: number } = {}) {
   const _camera = view.camera.clone()
-  _camera.position = position || camera.value.position
+  // arcgis 的 Camera.position 需要 Point 实例，本地状态用 [x, y, z] 数组维护
+  const toPoint = (pos: number[]) => new Point({ x: pos[0], y: pos[1], z: pos[2], spatialReference: view.spatialReference })
+
+  _camera.position = toPoint(position ?? camera.value.position)
   if (position) camera.value.position = position
 
   _camera.heading = heading || camera.value.heading

@@ -11,16 +11,16 @@
 </template>
 
 <script setup lang='ts'>
-import type { ISelectProps } from 'element-plus'
-
-interface Props extends /* @vue-ignore */ Partial<ISelectProps> {
+// 不 extends SelectProps：element-plus 2.14 的 SelectProps 自带 options 属性（宽泛联合类型），
+// 会覆盖本地 options 的精确类型；el-select 其余 props 由模板里的 v-bind="$attrs" 透传
+interface Props {
   options: SelectOptionItem[]
   separator?: string
 }
 
 const { separator = ',' } = defineProps<Props>()
 
-const bindValue = defineModel({ default: '' })
+const bindValue = defineModel<string>({ default: '' })
 
 const initValue = returnValue(bindValue.value)
 

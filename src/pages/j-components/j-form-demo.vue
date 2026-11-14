@@ -22,7 +22,7 @@ const formItems: JFormItem[] = [
     label: '姓名',
     type: 'input',
     fieldProps: {
-      onInput: (value) => {
+      onInput: (value: string | number) => {
         // eslint-disable-next-line no-console
         console.log('🚀 ~ value:', value)
       },

@@ -8,12 +8,12 @@
 </template>
 
 <script setup lang='ts'>
-import PointImg from '@/assets/maker.png'
 import Point from '@arcgis/core/geometry/Point'
 import Graphic from '@arcgis/core/Graphic'
 import Map from '@arcgis/core/Map'
 import PictureMarkerSymbol from '@arcgis/core/symbols/PictureMarkerSymbol'
 import MapView from '@arcgis/core/views/MapView'
+import PointImg from '@/assets/maker.png'
 import SearchAddress from './components/SearchAddress.vue'
 
 const view = shallowRef<MapView>()

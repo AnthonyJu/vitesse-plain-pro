@@ -24,7 +24,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-expect-error no exported
 import { useVueCesium, VcEntity, VcGraphicsPolyline } from 'vue-cesium'
 import DistanceLabel from './distance-label.vue'
 

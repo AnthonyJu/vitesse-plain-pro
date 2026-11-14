@@ -1,4 +1,3 @@
-// @ts-expect-error no exported
 import { useVueCesium } from 'vue-cesium'
 
 export function usePointDrag() {

@@ -21,10 +21,10 @@ import VChart from 'vue-echarts'
 
 // 通过 ComposeOption 来组合出一个只有必须组件和图表的 Option 类型
 type EChartsOption = ComposeOption<
-  TitleComponentOption |
-  TooltipComponentOption |
-  LegendComponentOption |
-  PieSeriesOption
+  TitleComponentOption
+  | TooltipComponentOption
+  | LegendComponentOption
+  | PieSeriesOption
 >
 
 use([SVGRenderer, LegendComponent, TitleComponent, TooltipComponent, PieChart])

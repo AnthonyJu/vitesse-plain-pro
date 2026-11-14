@@ -58,13 +58,13 @@ export const info_regex: RegexItem[] = [
   {
     name: '1.1 密码 (8-12位由数字、字母、特殊字符组成)',
     id: 'password-Reg',
-    regex: /^(?=.*[a-z])(?=.*\d)(?=.*[~!@#$%^&*()_+`\-={}:";'<>?,.\/]).{8,12}$/,
+    regex: /^(?=.*[a-z])(?=.*\d)(?=.*[~!@#$%^&*()_+`\-={}:";'<>?,./]).{8,12}$/,
     errMsg: '密码格式不正确, 8-12位由数字、字母、特殊字符组成',
   },
   {
     name: '1.2 手机号',
     id: 'phone-Reg',
-    regex: /^1[3456789]\d{9}$/,
+    regex: /^1[3-9]\d{9}$/,
     errMsg: '手机号格式不正确',
   },
   // 国内座机电话
@@ -84,31 +84,31 @@ export const info_regex: RegexItem[] = [
   {
     name: '1.4 电话格式(手机和座机)',
     id: 'telephone-Reg',
-    regex: /^((0\d{2,3}-\d{7,8})|(1[3456789]\d{9}))$/,
+    regex: /^((0\d{2,3}-\d{7,8})|(1[3-9]\d{9}))$/,
     errMsg: '电话格式不正确',
   },
   {
     name: '1.5 身份证号',
     id: 'idCard-Reg',
-    regex: /^(\d{15}$|^\d{18}$|^\d{17}(\d|X|x))$/,
+    regex: /^(\d{15}|\d{17}[\dX])$/i,
     errMsg: '身份证号格式不正确',
   },
   {
     name: '1.6 邮箱',
     id: 'email-Reg',
-    regex: /^([a-zA-Z0-9_-])+@([a-zA-Z0-9_-])+(.[a-zA-Z0-9_-])+/,
+    regex: /^([\w-])+@([\w-])+(.[\w-])+/,
     errMsg: '邮箱格式不正确',
   },
   {
     name: '1.7 邮政编码',
     id: 'postalCode-Reg',
-    regex: /^[1-9]\d{5}(?!\d)$/,
+    regex: /^[1-9]\d{5}$/,
     errMsg: '邮政编码格式不正确',
   },
   {
     name: '1.8 QQ号',
     id: 'qq-Reg',
-    regex: /^[1-9][0-9]{4,10}$/,
+    regex: /^[1-9]\d{4,10}$/,
     errMsg: 'QQ号格式不正确',
   },
   // 微信官方定义的微信号规则
@@ -118,19 +118,19 @@ export const info_regex: RegexItem[] = [
   {
     name: '1.9 微信号',
     id: 'wechat-Reg',
-    regex: /^[a-zA-Z]([-_a-zA-Z0-9]{5,19})+$/,
+    regex: /^[a-z][-\w]{5,19}$/i,
     errMsg: '微信号格式不正确',
   },
   {
     name: '1.10 车牌号',
     id: 'carNumber-Reg',
-    regex: /^[\u4E00-\u9FA5]{1}[A-Z]{1}[A-Z_0-9]{5}$/,
+    regex: /^[\u4E00-\u9FA5][A-Z][A-Z_0-9]{5}$/,
     errMsg: '车牌号格式不正确',
   },
   {
     name: '1.11 银行卡号',
     id: 'bankCard-Reg',
-    regex: /^([1-9]{1})(\d{14}|\d{18})$/,
+    regex: /^([1-9])(\d{14}|\d{18})$/,
     errMsg: '银行卡号格式不正确',
   },
   // https://www.cods.org.cn/c/2018-10-22/702.html
@@ -158,7 +158,7 @@ export const data_regex: RegexItem[] = [
   {
     name: '2.3 英文',
     id: 'english-Reg',
-    regex: /^[a-zA-Z]+$/,
+    regex: /^[a-z]+$/i,
     errMsg: '请输入英文',
   },
   {
@@ -200,7 +200,7 @@ export const data_regex: RegexItem[] = [
   {
     name: '2.10 正小数',
     id: 'positiveDecimal-Reg',
-    regex: /^[1-9]\d*\.\d*|0\.\d*[1-9]\d*$/,
+    regex: /^[1-9]\d*\.\d*|0\.0*[1-9]\d*$/,
     errMsg: '请输入正小数',
   },
   {
@@ -212,7 +212,7 @@ export const data_regex: RegexItem[] = [
   {
     name: '2.12 负小数',
     id: 'negativeDecimal-Reg',
-    regex: /^-([1-9]\d*\.\d*|0\.\d*[1-9]\d*)$/,
+    regex: /^-([1-9]\d*\.\d*|0\.0*[1-9]\d*)$/,
     errMsg: '请输入负小数',
   },
 ]
@@ -233,7 +233,7 @@ export const special_regex: RegexItem[] = [
   {
     name: '3.3 URL',
     id: 'url-Reg',
-    regex: /^((https|http|ftp|rtsp|mms)?:\/\/)[^\s]+/,
+    regex: /^((https|http|ftp|rtsp|mms)?:\/\/)\S+/,
     errMsg: '请输入正确的URL',
   },
   {
@@ -245,19 +245,21 @@ export const special_regex: RegexItem[] = [
   {
     name: '3.5 MAC地址',
     id: 'mac-Reg',
-    regex: /^([0-9a-fA-F]{2})(([/\s:-][0-9a-fA-F]{2}){5})$/,
+    regex: /^([0-9a-f]{2})(([/\s:-][0-9a-f]{2}){5})$/i,
     errMsg: '请输入正确的MAC地址',
   },
   {
     name: '3.6 HTML标签',
     id: 'html-Reg',
+    // 历史遗留正则，嵌套 .* 存在多项式回溯，保持原语义不动，仅豁免 lint
+    // eslint-disable-next-line regexp/no-super-linear-backtracking
     regex: /^<(.*)>.*<\/\1>|<(.*) \/>$/,
     errMsg: '请输入正确的HTML标签',
   },
   {
     name: '3.7 16进制颜色',
     id: 'color-Reg',
-    regex: /^#?([a-fA-F0-9]{6}|[a-fA-F0-9]{3})$/,
+    regex: /^#?([a-f0-9]{6}|[a-f0-9]{3})$/i,
     errMsg: '请输入正确的16进制颜色',
   },
 ]
@@ -283,7 +285,7 @@ export function regexTest(regex_id: RegexId, value: string | number): boolean {
 export function eleRegexValidate(
   _rule: string,
   value: string | number,
-  callback: Function,
+  callback: (error?: Error) => void,
   regex_id: RegexId,
 ) {
   const regex_all = info_regex.concat(data_regex).concat(special_regex)

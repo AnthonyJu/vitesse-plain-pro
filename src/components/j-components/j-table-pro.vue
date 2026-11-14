@@ -103,8 +103,8 @@
 </template>
 
 <script setup lang="ts">
-import request from '@/utils/request'
 import { ElMessage } from 'element-plus'
+import request from '@/utils/request'
 import { generateForm, JLoading } from './j-tools'
 
 interface UrlObject {
@@ -199,7 +199,7 @@ const current = ref(1)
 const size = ref(15)
 const total = ref(0)
 const loading = ref(false)
-const tableData = defineModel<any[]>('data', { default: [] })
+const tableData = defineModel<any[]>('data', { default: () => [] })
 
 // 检索表单数据
 const searchForm = ref<Record<string, any>>({})

@@ -27,7 +27,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-expect-error no exported
 import { useVueCesium, VcEntity, VcGraphicsBillboard, VcGraphicsPolyline } from 'vue-cesium'
 import FlyDotActive from '@/assets/cesium/fly-dot-active.svg'
 import FlyDot from '@/assets/cesium/fly-dot.svg'

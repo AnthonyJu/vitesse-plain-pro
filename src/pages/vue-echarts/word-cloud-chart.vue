@@ -9,34 +9,42 @@
 </template>
 
 <script setup lang='ts'>
-import type { WordCloudSeriesOption } from 'echarts'
-import type { GridComponentOption, TooltipComponentOption } from 'echarts/components'
-import type { ComposeOption } from 'echarts/core'
-
-import maskImagePath from '@/assets/maskImage.png'
+import type { EChartsOption } from 'echarts'
 
 import { GridComponent, TooltipComponent } from 'echarts/components'
+
 import { use } from 'echarts/core'
 import { SVGRenderer } from 'echarts/renderers'
 import VChart from 'vue-echarts'
+import maskImagePath from '@/assets/maskImage.png'
 
 import wordCloudData from './data/wordCloud-data.json'
 import 'echarts-wordcloud'
 
-interface WordCloudSeries extends WordCloudSeriesOption {
+// echarts 6.1 起主包不再导出 wordCloud 系列类型，echarts-wordcloud 本身也不带类型声明，本地按用到的字段补声明
+interface WordCloudSeries {
+  type: 'wordCloud'
+  sizeRange: [number, number]
+  rotationRange: [number, number]
+  gridSize: number
+  shape: string
   keepAspect: boolean
+  maskImage?: HTMLImageElement
+  drawOutOfBound?: boolean
+  layoutAnimation?: boolean
+  textStyle?: { fontWeight?: string, color?: () => string }
+  emphasis?: { textStyle?: { color?: string } }
+  data?: Record<string, any>[]
 }
 
-type EChartsOption = ComposeOption<
-  TooltipComponentOption |
-  GridComponentOption |
-  WordCloudSeriesOption |
-  WordCloudSeries
->
+// 收窄 EChartsOption 的 series 为 wordCloud 系列结构
+type WordCloudEChartsOption = Omit<EChartsOption, 'series'> & {
+  series: WordCloudSeries[]
+}
 
 use([TooltipComponent, SVGRenderer, GridComponent])
 
-const option = ref<EChartsOption>()
+const option = ref<WordCloudEChartsOption>()
 
 // 使用数据填充图片
 const maskImage = new Image()

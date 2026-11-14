@@ -13,7 +13,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-expect-error no exported
 import { VcEntity, VcGraphicsLabel } from 'vue-cesium'
 
 const { positions } = defineProps<{

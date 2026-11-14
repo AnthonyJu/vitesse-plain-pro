@@ -1,12 +1,14 @@
 <template>
-  <primitive :object="scene" />
+  <primitive v-if="scene" :object="scene" />
 </template>
 
 <script setup lang="ts">
 import { useGLTF } from '@tresjs/cientos'
-import { onMounted } from 'vue'
+import { computed, onMounted } from 'vue'
 
-const { scene } = await useGLTF('/models/house/scene.gltf')
+// cientos 5.11 起返回 { state, isLoading, ... }，scene 从 state 上取
+const { state } = await useGLTF('/models/house/scene.gltf')
+const scene = computed(() => state.value?.scene)
 // const { camera } = useTresContext()
 
 onMounted(() => {

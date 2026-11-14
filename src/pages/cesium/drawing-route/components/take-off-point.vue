@@ -14,10 +14,9 @@
 </template>
 
 <script setup lang="ts">
+import { VcEntity, VcGraphicsBillboard } from 'vue-cesium'
 import TakeOffActive from '@/assets/cesium/take-off-active.svg'
 import TakeOffPoint from '@/assets/cesium/take-off.svg'
-// @ts-expect-error no exported
-import { VcEntity, VcGraphicsBillboard } from 'vue-cesium'
 
 defineProps<{
   position?: Position

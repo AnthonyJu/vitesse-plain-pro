@@ -35,10 +35,10 @@
         <JSelect
           v-if="fieldProps?.multiple"
           v-model="form[prop]"
-          :options="options!"
+          :options="options as SelectOptionItem[]"
           placeholder="请选择"
           clearable
-          v-bind="fieldProps as Partial<ISelectProps>"
+          v-bind="fieldProps"
         />
         <el-select
           v-else
@@ -106,7 +106,7 @@
 </template>
 
 <script setup lang="ts">
-import type { FormInstance, ISelectProps } from 'element-plus'
+import type { FormInstance } from 'element-plus'
 import type { Component } from 'vue'
 import { RefreshLeft, Search } from '@element-plus/icons-vue'
 import Dayjs from 'dayjs'
@@ -183,7 +183,7 @@ const shortcuts = [
 
 // 定义表单ref
 const formRef = ref<FormInstance>()
-const form = defineModel<Record<string, any>>('form', { default: {} })
+const form = defineModel<Record<string, any>>('form', { default: () => ({}) })
 if (JSON.stringify(form.value) === '{}') {
   form.value = {
     ...defaultSearchParams,

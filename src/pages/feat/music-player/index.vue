@@ -39,7 +39,7 @@ import { Howl } from 'howler'
 import poster from '@/assets/images/audios-poster/poster-1.png'
 import { soundStr } from '../data/highlight'
 
-const songsData = reactive({
+const songsData = ref({
   poster,
   name: '爱人错过 — 告五人',
   duration: 0,
@@ -78,7 +78,7 @@ function initSound() {
           timer.value = null
         }
 
-        songsData.duration = sound.duration()
+        songsData.value.duration = sound.duration()
         durationText.value = getDurationText(sound.duration())
 
         timer.value = setInterval(() => {
