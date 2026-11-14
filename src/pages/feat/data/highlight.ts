@@ -63,39 +63,24 @@ export const cropperjsStr = `<template>
 
 <script setup lang='ts'>
 import Cropper from 'cropperjs'
-import { cropperjsStr } from './data/highlight'
-
 
 const cropper = ref<Cropper>()
 const previewImage = ref('')
 
-// 初始化剪裁框 官方地址:https://github.com/fengyuanchen/cropperjs
-function initCropper(id: string, options: Cropper.Options) {
-  const image = document.getElementById(id) as HTMLImageElement
-  const cropper = new Cropper(image, options)
-
-  // 监听剪裁框移动事件 结束时获取剪裁后的图片
-  // 预览图不能使用监听cropmove的形式，来升成图片地址，因为这个事件会频繁触发，会导致浏览器卡顿
-  image.addEventListener('cropend', () => {
-    previewImage.value = cropper.getCroppedCanvas().toDataURL('image/jpeg')
-  })
-
-  return cropper
-}
-
+// v2 是 Web Component 实现（cropper-canvas/cropper-image/cropper-selection）
 onMounted(() => {
-  cropper.value = initCropper('image', {
-    viewMode: 1,
-    dragMode: 'none',
-    initialAspectRatio: 1,
-    aspectRatio: 1,
-    preview: '.before',
-    background: false,
-    autoCropArea: 0.6,
-    zoomOnWheel: false,
-    crop: () => {
-      // do something...
-    },
+  cropper.value = new Cropper(document.getElementById('image') as HTMLImageElement)
+
+  const selection = cropper.value.getCropperSelection()!
+  selection.aspectRatio = 1
+  selection.initialCoverage = 0.6
+  selection.movable = true
+  selection.resizable = true
+
+  // 监听 selection 的 change 事件生成剪裁结果
+  selection.addEventListener('change', async () => {
+    const canvas = await selection.$toCanvas({ width: 150 })
+    previewImage.value = canvas.toDataURL('image/jpeg')
   })
 })
 </script>

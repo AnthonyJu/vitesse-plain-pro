@@ -1,7 +1,7 @@
 <template>
   <div layout-default>
     <NoticeBar
-      text="🎉图片剪裁组件cropperjs，地址：https://github.com/fengyuanchen/cropperjs，点击前往"
+      text="🎉图片剪裁组件cropperjs（v2 Web Component），地址：https://github.com/fengyuanchen/cropperjs，点击前往"
       link="https://github.com/fengyuanchen/cropperjs"
     />
     <el-card class="mt-15px" shadow="hover" header="图片剪裁：简单示例">
@@ -16,31 +16,19 @@
           <div class="flex items-end">
             <div>
               <div class="h-150px w-150px overflow-hidden rounded-full">
-                <img
-                  class="mr-10px full"
-                  :style="img_150Style"
-                  src="@/assets/cropper_avatar.png"
-                >
+                <img v-if="preview_150" class="full" :src="preview_150">
               </div>
               <div class="text-center">150x150</div>
             </div>
             <div class="mx-20px">
               <div class="h-100px w-100px overflow-hidden rounded-full">
-                <img
-                  class="mr-10px full"
-                  :style="img_100Style"
-                  src="@/assets/cropper_avatar.png"
-                >
+                <img v-if="preview_100" class="full" :src="preview_100">
               </div>
               <div class="text-center">100x100</div>
             </div>
             <div>
               <div class="h-50px w-50px overflow-hidden rounded-full">
-                <img
-                  class="mr-10px full"
-                  :style="img_50Style"
-                  src="@/assets/cropper_avatar.png"
-                >
+                <img v-if="preview_50" class="full" :src="preview_50">
               </div>
               <div class="text-center">50x50</div>
             </div>
@@ -57,82 +45,47 @@
 <script setup lang='ts'>
 import Cropper from 'cropperjs'
 import { cropperjsStr } from '../data/highlight'
-import 'cropperjs/dist/cropper.css'
-
-interface MoveData {
-  width: number
-  height: number
-  left: number
-  top: number
-}
-
-interface CropData {
-  width: number
-  height: number
-  left: number
-  top: number
-}
 
 const cropper = ref<Cropper>()
-const previewImage = ref('')
-let moveData = reactive<MoveData>({
-  width: 180,
-  height: 180,
-  left: 160,
-  top: 60,
-})
-const img_150Style = ref({})
-const img_100Style = ref({})
-const img_50Style = ref({})
+const preview_150 = ref('')
+const preview_100 = ref('')
+const preview_50 = ref('')
 
-// 预览图样式函数
-function watchPreview(
-  cropData: CropData,
-  previewWidth: number,
-  previewHeight: number,
-  cropWidth: number,
-  cropHeight: number,
-) {
-  const { width, height, left, top } = cropData
-  const imgWidth = cropWidth * previewWidth / width
-  const imgHeight = cropHeight * previewHeight / height
-  const imgLeft = -left * imgWidth / cropWidth
-  const imgTop = -top * imgHeight / cropHeight
-  return {
-    width: `${imgWidth.toFixed(0)}px`,
-    height: `${imgHeight.toFixed(0)}px`,
-    transform: `translate(${imgLeft.toFixed(0)}px,${imgTop.toFixed(0)}px)`,
-  }
-}
+// v2 无内置 preview 属性：监听 selection 的 change 事件重新生成各尺寸预览图
+// 生成剪裁结果有一定开销，防抖避免拖动过程中频繁执行
+const updatePreviews = useDebounceFn(async () => {
+  const selection = cropper.value?.getCropperSelection()
+  if (!selection) return
 
-// 初始化剪裁框 官方地址:https://github.com/fengyuanchen/cropperjs
-function initCropper(id: string, options: Cropper.Options) {
-  const image = document.getElementById(id) as HTMLImageElement
-  const cropper = new Cropper(image, options)
-  // 监听剪裁框移动事件 结束时获取剪裁后的图片
-  // 预览图不能使用监听cropmove的形式，来升成图片地址，因为这个事件会频繁触发，会导致浏览器卡顿
-  image.addEventListener('cropend', () => {
-    previewImage.value = cropper.getCroppedCanvas().toDataURL('image/jpeg')
-  })
-  return cropper
-}
+  const [canvas150, canvas100, canvas50] = await Promise.all([
+    selection.$toCanvas({ width: 150 }),
+    selection.$toCanvas({ width: 100 }),
+    selection.$toCanvas({ width: 50 }),
+  ])
+  preview_150.value = canvas150.toDataURL('image/jpeg')
+  preview_100.value = canvas100.toDataURL('image/jpeg')
+  preview_50.value = canvas50.toDataURL('image/jpeg')
+}, 200)
 
 onMounted(() => {
-  cropper.value = initCropper('image', {
-    viewMode: 1,
-    dragMode: 'none',
-    initialAspectRatio: 1,
-    aspectRatio: 1,
-    preview: '.before',
-    background: false,
-    autoCropArea: 0.6,
-    zoomOnWheel: false,
-    crop: () => {
-      moveData = cropper.value!.getCropBoxData()
-      img_150Style.value = watchPreview(moveData, 150, 150, 300, 300)
-      img_100Style.value = watchPreview(moveData, 100, 100, 300, 300)
-      img_50Style.value = watchPreview(moveData, 50, 50, 300, 300)
-    },
-  })
+  // v2 是 Web Component 实现（cropper-canvas/cropper-image/cropper-selection），
+  // 通过返回实例上的元素对象完成配置
+  cropper.value = new Cropper(document.getElementById('image') as HTMLImageElement)
+
+  const canvas = cropper.value.getCropperCanvas()!
+  canvas.background = false
+
+  const selection = cropper.value.getCropperSelection()!
+  selection.aspectRatio = 1
+  selection.initialCoverage = 0.6
+  selection.movable = true
+  selection.resizable = true
+  selection.zoomable = true
+  selection.addEventListener('change', updatePreviews)
+  updatePreviews()
+})
+
+onBeforeUnmount(() => {
+  cropper.value?.destroy()
 })
 </script>
