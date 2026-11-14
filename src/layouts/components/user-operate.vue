@@ -59,7 +59,7 @@ const router = useRouter()
 const userStore = useUserStore()
 function exitLogin() {
   ElMessageBox({
-    title: '退出登陆',
+    title: '退出登录',
     message: '此操作将退出登录, 是否继续?',
     cancelButtonText: '取消',
     confirmButtonText: '确定',

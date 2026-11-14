@@ -3,7 +3,6 @@
     <transition name="el-zoom-in-center">
       <div
         v-show="show"
-        :key="Math.random()"
         class="el-dropdown__popper el-popper is-light is-pure custom-contextmenu"
         data-popper-placement="bottom"
         :style="`top: ${xy.y + 5}px;left: ${xy.x}px;`"

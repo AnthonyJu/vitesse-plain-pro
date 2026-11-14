@@ -20,6 +20,12 @@ const { allTags, keepAliveNames, componentKey, excludeKeepAliveNames } = storeTo
 
 // 用于缓存组件
 const componentMap = new Map()
+// 多开标签关闭后其缓存组件已无引用，及时清理防止 Map 无限增长
+watch(keepAliveNames, (names) => {
+  for (const key of [...componentMap.keys()]) {
+    if (!names.includes(key)) componentMap.delete(key)
+  }
+})
 // 格式化组件，确保多开的动态路不会出现数据混乱
 function formatComponent(component: Component, route: RouteLocationNormalizedLoadedTyped<any, any>) {
   if (route.params.id && route.meta.isDynamic && route.meta.isKeepAlive) {

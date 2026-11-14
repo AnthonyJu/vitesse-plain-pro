@@ -84,7 +84,8 @@ export const useTagsViewStore = defineStore('tags-view', () => {
 
     // 删除的是当前激活的，跳转到下一个
     if (fullPath === activeTag.value?.fullPath) {
-      const nextPath = allTags.value[index + 1]?.fullPath || allTags.value[index - 1]?.fullPath
+      // 过滤后原 index 位置即为相邻的下一个标签，越界则回退到上一个
+      const nextPath = allTags.value[index]?.fullPath || allTags.value[index - 1]?.fullPath
       router.push(nextPath || '/')
     }
   }
@@ -105,8 +106,8 @@ export const useTagsViewStore = defineStore('tags-view', () => {
     // 保留固定标签
     const index = allTags.value.findIndex(tag => tag.fullPath === fullPath)
     allTags.value = allTags.value.filter((tag, i) => tag.meta.isAffix || i <= index)
-    // 如果当前激活的标签在右侧，则跳转到当前右键标签
-    if (!allTags.value.includes(activeTag.value!)) router.push(fullPath)
+    // activeTag 是 allTags 中标签的浅拷贝，不能用引用比较
+    if (!allTags.value.some(tag => tag.fullPath === activeTag.value?.fullPath)) router.push(fullPath)
   }
 
   // 关闭其他
