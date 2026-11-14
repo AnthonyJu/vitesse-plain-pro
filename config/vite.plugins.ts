@@ -6,7 +6,6 @@ import { elementPlus } from './plugins/element-plus'
 import { generateComponentName } from './plugins/generate-component-name'
 import { svgLoader } from './plugins/svg-loader'
 import { unocss } from './plugins/unocss'
-import { vitePWA } from './plugins/vite-pwa'
 import { vue } from './plugins/vue'
 import { vueDevTools } from './plugins/vue-devtools'
 import { vueI18n } from './plugins/vue-i18n'
@@ -30,7 +29,6 @@ function pluginsConfig(command: ConfigEnv['command']) {
     // cesium(),
     vueDevTools(),
     devToolsJson(),
-    vitePWA(),
   ]
 }
 
