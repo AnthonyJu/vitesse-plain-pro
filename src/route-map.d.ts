@@ -227,6 +227,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/cesium/drone-video/': RouteRecordInfo<
+      '/cesium/drone-video/',
+      '/cesium/drone-video',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/cesium/load-geojson/': RouteRecordInfo<
       '/cesium/load-geojson/',
       '/cesium/load-geojson',
@@ -774,6 +781,14 @@ declare module 'vue-router/auto-routes' {
     'src/pages/cesium/drawing-route/components/take-off-point.vue': {
       routes:
         | '/cesium/drawing-route/components/take-off-point'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/cesium/drone-video/index.vue': {
+      routes:
+        | '/cesium/drone-video/'
       views:
         | never
       pathParamNames:

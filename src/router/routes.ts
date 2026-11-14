@@ -356,6 +356,12 @@ export const routes: RouteItem[] = [
           title: '航线规划',
         },
       },
+      {
+        path: '/cesium/drone-video',
+        meta: {
+          title: '无人机视频监控',
+        },
+      },
     ],
   },
   {

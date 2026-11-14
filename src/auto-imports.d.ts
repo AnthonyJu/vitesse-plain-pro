@@ -122,7 +122,6 @@ declare global {
   const regexTest: typeof import('./utils/validate').regexTest
   const request: typeof import('./utils/request').default
   const resolveComponent: typeof import('vue').resolveComponent
-  const resolveRef: typeof import('@vueuse/core').resolveRef
   const saveFile: typeof import('./utils/tool-functions').saveFile
   const setActivePinia: typeof import('pinia').setActivePinia
   const setMapStoreSuffix: typeof import('pinia').setMapStoreSuffix
