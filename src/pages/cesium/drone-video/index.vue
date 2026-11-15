@@ -42,6 +42,7 @@ const droneConfig = {
 } as const
 
 let drone: ReturnType<typeof useDroneProjection> | null = null
+let hls: Hls | null = null
 
 const HLS_URL = 'http://video10.qtv.com.cn/aqdafzx2022/manifest.m3u8'
 
@@ -50,7 +51,12 @@ onViewerReady((viewer) => {
   initVideo(viewer)
 })
 
-onUnmounted(() => drone?.cleanup())
+onUnmounted(() => {
+  // 销毁 hls 实例，避免离开页面后仍持续拉流
+  hls?.destroy()
+  hls = null
+  drone?.cleanup()
+})
 
 function flyToDrone(viewer: Viewer) {
   viewer.camera.setView({
@@ -83,7 +89,7 @@ function initVideo(viewer: Viewer) {
   }
 
   if (Hls.isSupported()) {
-    const hls = new Hls({ enableWorker: false })
+    hls = new Hls({ enableWorker: false })
     hls.loadSource(HLS_URL)
     hls.attachMedia(video)
     hls.on(Hls.Events.MANIFEST_PARSED, () => {

@@ -7,9 +7,8 @@ import { Color, GeoJsonDataSource } from 'cesium'
 
 const { viewer, onViewerReady } = useCesium('cesiumId')
 
-// 加载模型
+// 加载 GeoJson 禁飞区数据
 onViewerReady(() => {
-  // 加载GeoJson数据
   const noFlyZone = GeoJsonDataSource.load('/static/geojson/defaultNoFlyZone.json', {
     stroke: Color.RED,
     fill: Color.RED.withAlpha(0.4),
