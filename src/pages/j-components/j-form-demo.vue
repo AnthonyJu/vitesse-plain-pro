@@ -66,8 +66,8 @@ const formData = ref({
 })
 
 function onSearch(form: any) {
-  // eslint-disable-next-line no-console
-  console.log('🚀 ~ form:', form)
+  // 演示：搜索回调收到的表单数据
+  ElMessage.info(JSON.stringify(form))
   loading.value = true
   setTimeout(() => {
     loading.value = false

@@ -29,15 +29,17 @@ window.WebMethod = function (str: string) {
   ElMessage.success(str)
 }
 
-onMounted(() => {
-  // 设置 canvas 的宽高
+// 视口尺寸变化时同步 Unity 画布大小（组件卸载时移除监听）
+function syncCanvasSize() {
   const canvas = document.querySelector<HTMLCanvasElement>('#unity-canvas')
   canvas!.style.width = `${width.value}px`
   canvas!.style.height = `${height.value}px`
-  window.addEventListener('resize', () => {
-    canvas!.style.width = `${width.value}px`
-    canvas!.style.height = `${height.value}px`
-  })
+}
+
+onMounted(() => {
+  const canvas = document.querySelector<HTMLCanvasElement>('#unity-canvas')
+  syncCanvasSize()
+  window.addEventListener('resize', syncCanvasSize)
 
   // 加载 Unity
   const script = document.createElement('script')
@@ -71,6 +73,12 @@ onMounted(() => {
   btn!.onclick = function () {
     UnityInstance.SendMessage('Cube', 'RotateX', 20)
   }
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', syncCanvasSize)
+  // 销毁 Unity 实例，避免 WebGL 上下文与轮询线程残留
+  UnityInstance?.Quit?.()
 })
 </script>
 
