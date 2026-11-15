@@ -12,8 +12,7 @@ import '@photo-sphere-viewer/core/index.css'
 import '@photo-sphere-viewer/markers-plugin/index.css'
 
 onMounted(() => {
-  // Viewer 实例由 DOM 持有，页面内暂无后续操作
-  const _viewer = new Viewer({
+  const viewer = new Viewer({
     container: 'viewer',
     panorama: panoramaImg,
 
@@ -91,5 +90,8 @@ onMounted(() => {
   })
 
   // 点击事件：event.data 为点击位置信息（yaw/pitch），可在此扩展交互
+
+  // 组件卸载时销毁 Viewer，释放 WebGL 资源
+  onBeforeUnmount(() => viewer.destroy())
 })
 </script>
