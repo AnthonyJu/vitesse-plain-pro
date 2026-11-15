@@ -1,3 +1,5 @@
+import * as Cesium from 'cesium'
+
 export function usePointDrag() {
   // 依赖 inject('cesiumId')，须在组件 setup 中调用
   const { onViewerReady } = useCesium()

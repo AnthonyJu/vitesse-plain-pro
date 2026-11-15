@@ -17,6 +17,7 @@
 </template>
 
 <script setup lang="ts">
+import * as Cesium from 'cesium'
 import RouteLine from './components/route-line.vue'
 import RoutePoint from './components/route-point.vue'
 

@@ -4,6 +4,8 @@
 </template>
 
 <script setup lang="ts">
+import * as Cesium from 'cesium'
+
 const { positions } = defineProps<{
   positions: [Cesium.Cartesian3, Cesium.Cartesian3]
 }>()

@@ -4,6 +4,7 @@
 </template>
 
 <script setup lang="ts">
+import * as Cesium from 'cesium'
 import FlyDotActive from '@/assets/cesium/fly-dot-active.svg'
 import FlyDot from '@/assets/cesium/fly-dot.svg'
 import DistanceLabel from './distance-label.vue'

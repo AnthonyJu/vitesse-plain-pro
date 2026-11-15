@@ -4,6 +4,7 @@
 </template>
 
 <script setup lang="ts">
+import * as Cesium from 'cesium'
 import DistanceLabel from './distance-label.vue'
 
 const { positions } = defineProps<{

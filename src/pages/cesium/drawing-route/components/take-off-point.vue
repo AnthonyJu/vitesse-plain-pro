@@ -4,6 +4,7 @@
 </template>
 
 <script setup lang="ts">
+import * as Cesium from 'cesium'
 import TakeOffActive from '@/assets/cesium/take-off-active.svg'
 import TakeOffPointImg from '@/assets/cesium/take-off.svg'
 
