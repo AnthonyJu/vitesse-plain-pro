@@ -1,9 +1,14 @@
+import esriConfig from '@arcgis/core/config'
 import Map from '@arcgis/core/Map'
 import MapView from '@arcgis/core/views/MapView'
 import SceneView from '@arcgis/core/views/SceneView'
 import ScaleBar from '@arcgis/core/widgets/ScaleBar'
 import Zoom from '@arcgis/core/widgets/Zoom'
 import '@arcgis/core/assets/esri/themes/light/main.css'
+
+// @arcgis/core 默认把 assets 指向官方 CDN（js.arcgis.com），内网部署会缺失符号图标等资源；
+// 指向 postinstall 同步到 public 的本地资源，版本随 npm 包自动对齐
+esriConfig.assetsPath = './libs/arcgis/assets/'
 
 export function useArcgis(container: string) {
   const map = new Map({
