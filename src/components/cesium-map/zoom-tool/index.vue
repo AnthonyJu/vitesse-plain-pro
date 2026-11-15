@@ -26,7 +26,7 @@ import {
   Ray,
   SceneMode,
 } from 'cesium'
-import { useCesium } from '@/composables/use-cesium'
+import { useCesium } from '@/hooks/use-cesium'
 
 const { center } = defineProps<{
   center?: {

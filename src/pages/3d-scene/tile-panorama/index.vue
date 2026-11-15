@@ -8,7 +8,7 @@
 </template>
 
 <script setup lang="ts">
-import { useMarzipano } from '@/composables/useMarzipano'
+import { useMarzipano } from '@/hooks/use-marzipano'
 
 const panoContainer = ref(null)
 const { createPano, isRotating, changeAutorotate } = useMarzipano(panoContainer, {

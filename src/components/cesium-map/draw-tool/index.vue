@@ -26,7 +26,7 @@
 
 <script setup lang="ts">
 import type { DrawMode } from './use-draw'
-import { useCesium } from '@/composables/use-cesium'
+import { useCesium } from '@/hooks/use-cesium'
 import { useToolState } from '../use-tool-state'
 import { useDraw } from './use-draw'
 

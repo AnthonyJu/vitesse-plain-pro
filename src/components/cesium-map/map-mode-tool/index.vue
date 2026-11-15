@@ -10,7 +10,7 @@
 </template>
 
 <script setup lang="ts">
-import { useCesium } from '@/composables/use-cesium'
+import { useCesium } from '@/hooks/use-cesium'
 
 const emit = defineEmits(['setMapMode'])
 

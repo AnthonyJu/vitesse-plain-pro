@@ -25,7 +25,7 @@ import {
   ScreenSpaceEventHandler,
   ScreenSpaceEventType,
 } from 'cesium'
-import { useCesium } from '@/composables/use-cesium'
+import { useCesium } from '@/hooks/use-cesium'
 
 const lnglat = ref('')
 const scaleText = ref('')

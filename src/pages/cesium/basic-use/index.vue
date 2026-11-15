@@ -3,7 +3,7 @@
 </template>
 
 <script setup lang="ts">
-import { useCesium } from '@/composables/use-cesium'
+import { useCesium } from '@/hooks/use-cesium'
 
 // 基础地图：CesiumMap 内部已初始化 Viewer，需要扩展时在此取 viewer
 const { onViewerReady } = useCesium('cesiumId')

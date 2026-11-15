@@ -26,7 +26,7 @@ import {
   UrlTemplateImageryProvider,
   Viewer,
 } from 'cesium'
-import { useCesium } from '@/composables/use-cesium'
+import { useCesium } from '@/hooks/use-cesium'
 import { TdtTerrainProvider } from './GeoTerrainProvider'
 
 const { terrain = true, cesiumId = 'cesiumId', center } = defineProps<{
