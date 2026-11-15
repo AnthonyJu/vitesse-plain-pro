@@ -375,7 +375,6 @@ declare module 'vue' {
   interface ComponentCustomProperties {
     readonly DATE_TIME_KEYS: UnwrapRef<typeof import('./constants/index')['DATE_TIME_KEYS']>
     readonly DATE_TIME_RANGE: UnwrapRef<typeof import('./constants/index')['DATE_TIME_RANGE']>
-    readonly DEFAULT_CESIUM_ID: UnwrapRef<typeof import('./constants/index')['DEFAULT_CESIUM_ID']>
     readonly EffectScope: UnwrapRef<typeof import('vue')['EffectScope']>
     readonly ElMessage: UnwrapRef<typeof import('element-plus/es')['ElMessage']>
     readonly ElMessageBox: UnwrapRef<typeof import('element-plus/es')['ElMessageBox']>

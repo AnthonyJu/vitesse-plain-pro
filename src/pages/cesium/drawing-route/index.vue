@@ -25,8 +25,9 @@ import TakeOffPoint from './components/take-off-point.vue'
 provide('cesiumId', 'cesiumId')
 
 let viewer: Cesium.Viewer
-function handleReady(vc: VcReadyObject) {
-  viewer = vc.viewer
+// cesium-map 的 ready 事件直接回传原生 Viewer 实例
+function handleReady(v: Cesium.Viewer) {
+  viewer = v
   onMapClick()
 }
 

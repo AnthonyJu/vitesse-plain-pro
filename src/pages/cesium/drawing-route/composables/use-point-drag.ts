@@ -1,6 +1,7 @@
-import { useVueCesium } from 'vue-cesium'
-
 export function usePointDrag() {
+  // 依赖 inject('cesiumId')，须在组件 setup 中调用
+  const { onViewerReady } = useCesium()
+
   let scene: Cesium.Scene
 
   let isAltPressed = false
@@ -73,29 +74,30 @@ export function usePointDrag() {
   }
 
   onMounted(() => {
-    const vc = useVueCesium(DEFAULT_CESIUM_ID)
-    scene = vc.viewer.scene
+    onViewerReady((v) => {
+      scene = v.scene
 
-    // 鼠标左键按下事件
-    handler = new Cesium.ScreenSpaceEventHandler(scene.canvas)
-    handler.setInputAction((event: any) => {
-      const pickedObject = scene.pick(event.position)
-      if (Cesium.defined(pickedObject) && pickedObject.name === 'route-point') {
-        // 禁用 Cesium 默认相机交互
-        const controller = scene.screenSpaceCameraController
-        controller.enableRotate = false
-        controller.enableTranslate = false
-        controller.enableZoom = false
-        controller.enableTilt = false
-        controller.enableLook = false
+      // 鼠标左键按下事件
+      handler = new Cesium.ScreenSpaceEventHandler(scene.canvas)
+      handler.setInputAction((event: any) => {
+        const pickedObject = scene.pick(event.position)
+        if (Cesium.defined(pickedObject) && pickedObject.name === 'route-point') {
+          // 禁用 Cesium 默认相机交互
+          const controller = scene.screenSpaceCameraController
+          controller.enableRotate = false
+          controller.enableTranslate = false
+          controller.enableZoom = false
+          controller.enableTilt = false
+          controller.enableLook = false
 
-        // 获取当前点击的Entity坐标
-        const cartesian = scene.pickPosition(event.position)
-        onMouseMove(cartesian)
+          // 获取当前点击的Entity坐标
+          const cartesian = scene.pickPosition(event.position)
+          onMouseMove(cartesian)
 
-        onMouseUp()
-      }
-    }, Cesium.ScreenSpaceEventType.LEFT_DOWN)
+          onMouseUp()
+        }
+      }, Cesium.ScreenSpaceEventType.LEFT_DOWN)
+    })
   })
 
   return {

@@ -1,30 +1,9 @@
 <template>
-  <!-- 航线 -->
-  <VcEntity>
-    <VcGraphicsPolyline
-      :width="3"
-      :positions="positions"
-      material="#0ff"
-    />
-  </VcEntity>
-
-  <!-- 航程 -->
+  <!-- 航线与贴地警示线以 Entity 形式挂在 Cesium Viewer 上 -->
   <DistanceLabel :positions="positions" />
-
-  <!-- 高度不符合路线 -->
-  <VcEntity v-if="underground">
-    <VcGraphicsPolyline
-      :width="3"
-      :positions="underground"
-      :material="dashMaterial"
-      :depth-fail-material="dashMaterial"
-      clamp-to-ground
-    />
-  </VcEntity>
 </template>
 
 <script setup lang="ts">
-import { useVueCesium, VcEntity, VcGraphicsPolyline } from 'vue-cesium'
 import DistanceLabel from './distance-label.vue'
 
 const { positions } = defineProps<{
@@ -32,12 +11,14 @@ const { positions } = defineProps<{
 }>()
 
 const safeHeight = 20
-const cesiumId = inject('cesiumId')
-const vc = useVueCesium(cesiumId)
+const { viewer } = useCesium()
 const dashMaterial = new Cesium.PolylineDashMaterialProperty({ color: Cesium.Color.RED })
 
 // 计算不符合高度的航线
 const underground = computed(() => {
+  const v = viewer.value
+  if (!v) return []
+
   // 创建两条射线，分别从起点发向终点和终点发向起点
   // 判断射线与地形的交点，将两个交点组合成新的线段进行展示
   // 二分法递进
@@ -59,8 +40,8 @@ const underground = computed(() => {
 
   // 计算射线与地形的交点
   // Cesium.Scene.globe.pick() 方法用于计算射线与地形的交点，第一个参数是射线对象，第二个参数是场景对象，返回返回一个相交笛卡尔坐标系的点对象
-  const startIntersection = vc.viewer.scene.globe.pick(startRay, vc.viewer.scene)
-  const endIntersection = vc.viewer.scene.globe.pick(endRay, vc.viewer.scene)
+  const startIntersection = v.scene.globe.pick(startRay, v.scene)
+  const endIntersection = v.scene.globe.pick(endRay, v.scene)
 
   // 判断交点是否在起点和终点之间
   const isBetween = (point: Cesium.Cartesian3, a: Cesium.Cartesian3, b: Cesium.Cartesian3) => {
@@ -102,7 +83,7 @@ const underground = computed(() => {
         const downRay = new Cesium.Ray(samplePoint, downDir)
 
         // 获取该射线与地形的交点
-        const hit = vc.viewer.scene.globe.pick(downRay, vc.viewer.scene)
+        const hit = v.scene.globe.pick(downRay, v.scene)
 
         // 如果未命中地形，则认为该点不可靠，调整 low 继续搜索
         if (!hit) {
@@ -135,6 +116,48 @@ const underground = computed(() => {
   }
   else {
     return []
+  }
+})
+
+let lineEntity: Cesium.Entity | undefined
+let undergroundEntity: Cesium.Entity | undefined
+
+// viewer 就绪后创建航线实体
+watch(viewer, (v) => {
+  if (!v) return
+  lineEntity = v.entities.add({
+    polyline: {
+      positions,
+      width: 3,
+      material: Cesium.Color.CYAN,
+    },
+  })
+  undergroundEntity = v.entities.add({
+    polyline: {
+      positions: underground.value,
+      width: 3,
+      material: dashMaterial,
+      depthFailMaterial: dashMaterial,
+      clampToGround: true,
+      show: underground.value.length > 0,
+    },
+  })
+}, { immediate: true })
+
+// props 变化时同步实体
+watchEffect(() => {
+  if (lineEntity) lineEntity.polyline!.positions = new Cesium.ConstantProperty(positions)
+  if (undergroundEntity) {
+    undergroundEntity.polyline!.positions = new Cesium.ConstantProperty(underground.value)
+    undergroundEntity.polyline!.show = new Cesium.ConstantProperty(underground.value.length > 0)
+  }
+})
+
+onBeforeUnmount(() => {
+  const v = viewer.value
+  if (v && !v.isDestroyed()) {
+    lineEntity && v.entities.remove(lineEntity)
+    undergroundEntity && v.entities.remove(undergroundEntity)
   }
 })
 </script>
