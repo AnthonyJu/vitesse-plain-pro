@@ -12,7 +12,8 @@ import '@photo-sphere-viewer/core/index.css'
 import '@photo-sphere-viewer/markers-plugin/index.css'
 
 onMounted(() => {
-  const viewer = new Viewer({
+  // Viewer 实例由 DOM 持有，页面内暂无后续操作
+  const _viewer = new Viewer({
     container: 'viewer',
     panorama: panoramaImg,
 
