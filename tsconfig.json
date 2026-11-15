@@ -12,6 +12,7 @@
     },
     "resolveJsonModule": true,
     "types": [
+      "vitest",
       "element-plus/global",
       "vite/client",
       "vite-plugin-vue-layouts/client"

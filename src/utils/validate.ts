@@ -130,7 +130,8 @@ export const info_regex: RegexItem[] = [
   {
     name: '1.11 银行卡号',
     id: 'bankCard-Reg',
-    regex: /^([1-9])(\d{14}|\d{18})$/,
+    // 银行卡为 15-19 位数字；旧正则 (\d{14}|\d{18}) 漏掉了 16/17/18 位（16 位信用卡被误判非法）
+    regex: /^[1-9]\d{14,18}$/,
     errMsg: '银行卡号格式不正确',
   },
   // https://www.cods.org.cn/c/2018-10-22/702.html
