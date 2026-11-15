@@ -17,13 +17,10 @@ interface Props {
   attributes: Record<string, any>
 }
 
-const props = defineProps<Props>()
+defineProps<Props>()
 const emit = defineEmits<{
   closePopup: []
 }>()
-
-// eslint-disable-next-line no-console
-console.log(props.view)
 </script>
 
 <style lang="scss">

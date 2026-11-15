@@ -9,6 +9,7 @@ import SimpleRenderer from '@arcgis/core/renderers/SimpleRenderer'
 import PictureMarkerSymbol from '@arcgis/core/symbols/PictureMarkerSymbol'
 import SimpleMarkerSymbol from '@arcgis/core/symbols/SimpleMarkerSymbol'
 import MapView from '@arcgis/core/views/MapView'
+import { ElMessage } from 'element-plus'
 import Maker_Png from '@/assets/maker.png'
 import '@arcgis/core/assets/esri/themes/light/main.css'
 
@@ -143,8 +144,7 @@ onMounted(() => {
 
   view.on('click', (event) => {
     view.hitTest(event).then((response) => {
-      // eslint-disable-next-line no-console
-      console.log(response.results[0])
+      ElMessage.info(`命中 ${response.results.length} 个图形`)
     })
   })
 })

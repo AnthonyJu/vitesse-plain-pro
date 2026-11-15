@@ -6,6 +6,7 @@
 import Point from '@arcgis/core/geometry/Point'
 import Graphic from '@arcgis/core/Graphic'
 import SimpleMarkerSymbol from '@arcgis/core/symbols/SimpleMarkerSymbol'
+import { ElMessage } from 'element-plus'
 
 const arcgis = useArcgis('map')
 
@@ -26,10 +27,10 @@ onMounted(() => {
     }),
   }))
 
+  // 点击地图做 hitTest，演示图形命中检测
   arcgis.view!.on('click', (e) => {
     arcgis.view?.hitTest(e).then((res) => {
-      // eslint-disable-next-line no-console
-      console.log(res)
+      ElMessage.info(`命中 ${res.results.length} 个图形`)
     })
   })
 })
