@@ -37,7 +37,7 @@ import printJS from 'print-js'
 import PiniaImg from '@/assets/pinia.svg'
 import { printjsStr } from '../data/highlight'
 
-interface printConfiguration {
+interface PrintConfiguration {
   printable: string
   type: 'pdf' | 'html' | 'image' | 'json' | 'raw-html'
   header?: string
@@ -49,7 +49,7 @@ interface printConfiguration {
   targetStyle?: string | string[]
   targetStyles?: string | string[]
   ignoreElements?: string[]
-  properties?: string
+  properties?: string[]
   gridHeaderStyle?: string
   gridStyle?: string
   repeatTableHeader?: boolean
@@ -85,7 +85,7 @@ function printJson() {
   })
 }
 
-function print(configuration?: printConfiguration) {
+function print(configuration?: PrintConfiguration) {
   printJS({
     printable: configuration?.printable,
     type: configuration?.type,

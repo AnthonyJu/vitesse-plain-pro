@@ -13,6 +13,7 @@
 </template>
 
 <script setup lang="ts">
+// vue-draggable-resizable：可拖拽/缩放的浮层组件；:parent 限制拖动范围不超出父容器
 import VueDraggableResizable from 'vue-draggable-resizable'
 import 'vue-draggable-resizable/style.css'
 </script>

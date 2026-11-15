@@ -27,11 +27,10 @@
 </template>
 
 <script setup lang='ts'>
+// 二维码内容变化时自动重新生成；底层依赖 node-qrcode，由 @vueuse/integrations 封装
 import { useQRCode } from '@vueuse/integrations/useQRCode'
 import { qrcodeStr } from '../data/highlight'
 
-// qrcode插件: https://github.com/soldair/node-qrcode
-// AND Available in the @vueuse/integrations add-on.
 const text = ref('https://www.baidu.com/')
 const qrcode = useQRCode(text)
 </script>

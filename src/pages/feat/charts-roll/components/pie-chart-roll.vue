@@ -66,7 +66,8 @@ const chartRef = ref()
 function startPolling() {
   if (timerId !== null) return
   timerId = setInterval(() => {
-    const dataLen = 10 // TODO 数据长度
+    // 从实际 series 数据取长度，避免轮播高亮到不存在的数据项
+    const dataLen = option.value.series[0].data.length
 
     // 取消之前高亮的图形
     chartRef.value?.dispatchAction({

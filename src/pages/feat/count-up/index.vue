@@ -83,15 +83,15 @@ import type { ICountUp } from 'vue-countup-v3'
 import CountUp from 'vue-countup-v3'
 import { countUpStr } from '../data/highlight'
 
-interface refEmits {
+interface CountUpExpose {
   restart: () => void
 }
 
-const countUpRef = ref<Array<refEmits>>()
+const countUpRef = ref<Array<CountUpExpose>>()
 // ref的重置动画
 function restart() {
   if (countUpRef.value?.length) {
-    countUpRef.value?.forEach((item: refEmits) => {
+    countUpRef.value?.forEach((item: CountUpExpose) => {
       item.restart()
     })
   }
