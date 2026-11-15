@@ -7,6 +7,7 @@
 </template>
 
 <script setup lang='ts'>
+// 上传组件的提交回调：演示场景下用消息提示代替真实上传接口
 const uploadProps = {
   action: '',
   headers: {},
@@ -16,7 +17,6 @@ const uploadProps = {
 }
 
 function submitResult(file: any) {
-  // eslint-disable-next-line no-console
-  console.log('🚀 ~ file:', file)
+  ElMessage.success(`文件「${file?.name ?? file}」已提交（演示）`)
 }
 </script>

@@ -38,6 +38,8 @@
 </template>
 
 <script setup lang='ts'>
+// KonvaAnnotation 组件（src/components/konva-annotation）通过 defineExpose
+// 暴露 enableDrawPoint/enableDrawLine 等绘图方法，此处逐个调用做功能演示
 import konvaBgImg from '@/assets/images/konva/konva_bg.png'
 
 const konvaRef = ref<any>()
