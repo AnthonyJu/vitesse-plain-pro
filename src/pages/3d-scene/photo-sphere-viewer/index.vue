@@ -89,9 +89,6 @@ onMounted(() => {
     ],
   })
 
-  viewer.addEventListener('click', (event) => {
-    /* eslint-disable no-console */
-    console.log('Viewer clicked:', event)
-  })
+  // 点击事件：event.data 为点击位置信息（yaw/pitch），可在此扩展交互
 })
 </script>

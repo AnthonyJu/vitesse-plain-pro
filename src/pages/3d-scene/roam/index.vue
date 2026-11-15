@@ -10,11 +10,11 @@
         <Environment background files="/static/hdr/mossy_forest_1k.hdr" />
       </Suspense>
 
-      <!-- 透视相机 -->
+      <!-- 透视相机（看向原点的房屋模型） -->
       <TresPerspectiveCamera
         :fov="55" :near="0.1" :far="10000"
         :position="[15, 15, 15]"
-        :look-at="[200000, -1111110, 2222222220]"
+        :look-at="[0, 0, 0]"
       />
 
       <!-- 地图控制器 -->

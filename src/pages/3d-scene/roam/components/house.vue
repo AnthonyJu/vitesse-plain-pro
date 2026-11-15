@@ -7,7 +7,7 @@ import { useGLTF } from '@tresjs/cientos'
 import { computed, onMounted } from 'vue'
 
 // cientos 5.11 起返回 { state, isLoading, ... }，scene 从 state 上取
-const { state } = await useGLTF('/models/house/scene.gltf')
+const { state } = await useGLTF('/static/models/glb/CesiumDrone.glb')
 const scene = computed(() => state.value?.scene)
 // const { camera } = useTresContext()
 
