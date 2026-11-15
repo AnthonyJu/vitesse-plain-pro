@@ -17,7 +17,7 @@
     "preview-https": "serve dist",
     "up": "taze major -I",
     "sizecheck": "npx vite-bundle-visualizer",
-    "postinstall": "npx simple-git-hooks"
+    "postinstall": "npx simple-git-hooks && node scripts/sync-cesium.js"
   },
   "dependencies": {
     "@arcgis/core": "~4.31.6",
