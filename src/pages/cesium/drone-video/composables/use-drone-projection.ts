@@ -1,18 +1,26 @@
 import type { Entity, Viewer } from 'cesium'
 import {
+  BoundingSphere,
+  Cartesian2,
   Cartesian3,
   Cartesian4,
+  Cartographic,
   Math as CesiumMath,
   Color,
+  ComponentDatatype,
   Ellipsoid,
+  Geometry,
+  GeometryAttribute,
   GeometryInstance,
   IntersectionTests,
   Material,
   MaterialAppearance,
+  Matrix3,
   Matrix4,
-  PolygonGeometry,
   Primitive,
+  PrimitiveType,
   Ray,
+  Transforms,
 } from 'cesium'
 
 interface DroneConfig {
@@ -29,8 +37,13 @@ interface DroneConfig {
 /**
  * 无人机视频地面投影 — 投影纹理映射
  *
- * 自定义 shader 把地面每个片元的 ECEF 坐标反算到无人机相机画面的 UV,
- * 视频四角精确对应视锥体地面四角。
+ * 将无人机视频画面按视锥透视投影贴到地面：
+ * 1. cameraAxes 在 ENU 局部系按欧拉角构造相机轴，经 eastNorthUpToFixedFrame 变换到 ECEF；
+ * 2. computeCorners 用四条视锥棱与椭球求交得到地面四角（并按 globe.getHeight 抬升贴地形）；
+ * 3. buildVP 构造无人机相机的 view-projection 矩阵，四角过 VP 得到视频 UV，
+ *    UV 烘焙进自定义三角网格的 st 属性，材质用 ImageType 按 st 采样视频画布。
+ * 注意：不可用 Matrix4 构造函数手写 view 矩阵（构造与 multiplyByVector 主序组合等价转置），
+ * 也不可在 material 片元里用 czm_inverseModelView 反算世界坐标（会产生 NaN，两者都曾导致投影不可见）。
  */
 export function useDroneProjection(options: {
   viewer: Viewer
@@ -54,12 +67,20 @@ export function useDroneProjection(options: {
   )
 
   // ---- 手工构造 camera 坐标系 (heading → pitch → roll) ----
+  // 轴向量先在 ENU 局部系（E=(1,0,0) 东, N=(0,1,0) 北, U=(0,0,1) 天）里按欧拉角构造，
+  // 再经 ENU→ECEF 旋转矩阵变换到世界系。注意不能把 ENU 基向量直接当 ECEF 用——
+  // ECEF 的 z 轴指向北极而非「天上」，直接混用会导致视锥体四棱大部分打向天空或远端。
+  const enuRotation = Matrix4.getRotation(
+    Transforms.eastNorthUpToFixedFrame(dronePos),
+    new Matrix3(),
+  )
+  const enuToEcef = (v: Cartesian3) => Matrix3.multiplyByVector(enuRotation, v, new Cartesian3())
+
   function cameraAxes() {
     const h = CesiumMath.toRadians(config.heading)
     const p = CesiumMath.toRadians(config.pitch)
     const r = CesiumMath.toRadians(config.roll)
 
-    // ENU 坐标系: E=(1,0,0), N=(0,1,0), U=(0,0,1)
     // 1. heading: 绕 U 轴旋转, h=0 → look=North
     const cosH = Math.cos(h)
     const sinH = Math.sin(h)
@@ -104,7 +125,12 @@ export function useDroneProjection(options: {
       )
     }
 
-    return { look, right, up }
+    // 4. ENU 局部系 → ECEF 世界系
+    return {
+      look: enuToEcef(look),
+      right: enuToEcef(right),
+      up: enuToEcef(up),
+    }
   }
 
   // ---- 视锥体地面交点 ----
@@ -147,28 +173,27 @@ export function useDroneProjection(options: {
   function buildVP(): Matrix4 {
     const { look, right, up } = cameraAxes()
 
-    // view: camera→ECEF, right-handed: Zcam=-look
-    const tx = -Cartesian3.dot(right, dronePos)
-    const ty = -Cartesian3.dot(up, dronePos)
-    const tz = Cartesian3.dot(look, dronePos)
-    const view = new Matrix4(
+    // view: world(ECEF) → camera，旋转为相机基的转置（行 = 相机轴），
+    // 平移 = -Rᵀ·dronePos。经验证 view(无人机前方 700m 点) = (0,0,-700) 符合 OpenGL 惯例。
+    // 注意不能用 Matrix4 构造函数手写 16 个数——构造与 multiplyByVector 的主序约定
+    // 在此处组合等价于一次转置，是本功能曾「完全不可见」的根因之一。
+    const rotT = Matrix3.fromRowMajorArray([
       right.x,
       right.y,
       right.z,
-      0,
       up.x,
       up.y,
       up.z,
-      0,
       -look.x,
       -look.y,
       -look.z,
-      0,
-      tx,
-      ty,
-      tz,
-      1,
+    ])
+    const trans = Cartesian3.multiplyByScalar(
+      Matrix3.multiplyByVector(rotT, dronePos, new Cartesian3()),
+      -1,
+      new Cartesian3(),
     )
+    const view = Matrix4.fromRotationTranslation(rotT, trans, new Matrix4())
 
     const vf = CesiumMath.toRadians(config.vfov)
     const hf2 = CesiumMath.toRadians(config.hfov) / 2
@@ -183,60 +208,99 @@ export function useDroneProjection(options: {
     return Matrix4.multiply(proj, view, new Matrix4())
   }
 
-  // ---- 自定义投影材质 ----
-  function makeMaterial(vp: Matrix4, c: HTMLCanvasElement): Material {
-    ctx = c.getContext('2d')!
-    drawFrame()
-    return new Material({
-      fabric: {
-        type: 'DroneProjection',
-        uniforms: {
-          u_c0: new Cartesian4(vp[0], vp[1], vp[2], vp[3]),
-          u_c1: new Cartesian4(vp[4], vp[5], vp[6], vp[7]),
-          u_c2: new Cartesian4(vp[8], vp[9], vp[10], vp[11]),
-          u_c3: new Cartesian4(vp[12], vp[13], vp[14], vp[15]),
-          u_tex: c,
-        },
-        source: /* glsl */ `
-czm_material czm_getMaterial(czm_materialInput mi) {
-  czm_material m = czm_getDefaultMaterial(mi);
-  mat4 droneVP = mat4(u_c0, u_c1, u_c2, u_c3);
-  vec4 clip = droneVP * (czm_inverseModelView * vec4(mi.positionToEyeEC, 1.0));
-  if(clip.w <= 0.0){ m.diffuse=vec3(0); m.alpha=0.0; return m; }
-  vec2 uv = (clip.xy/clip.w)*0.5+0.5;
-  uv.y = 1.0 - uv.y;
-  if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.){ m.diffuse=vec3(0); m.alpha=0.0; return m; }
-  vec4 tc = texture(u_tex, uv);
-  m.diffuse = tc.rgb;
-  m.alpha = 1.0;
-  return m;
-}`,
-      },
-    })
-  }
-
   function drawFrame() {
     if (!ctx || !cnv || !videoElement.videoWidth) return
     ctx.drawImage(videoElement, 0, 0, cnv.width, cnv.height)
   }
 
   // ---- 梯形 primitive ----
-  function makePrimitive(corners: Cartesian3[], mat: Material): Primitive {
-    const c = [...corners, corners[0]]
+  // UV 烘焙进几何体：梯形细分为三角网格，每个顶点的视频 UV 在 JS 侧用 VP 矩阵算好存进 st 属性，
+  // 材质用官方 ImageType 按 st 采样——不依赖任何 czm 内部矩阵，规避 material 阶段
+  // czm_inverseModelView 产生 NaN/错误坐标的问题（该问题曾导致投影整体不可见）
+  function makePrimitive(corners: Cartesian3[], vp: Matrix4): Primitive {
+    // 四角顺序 TL, TR, BR, BL；用双线性插值把 (i, j) 网格点参数化为角点组合
+    const N = 16 // 每边细分段数
+    const positions: number[] = []
+    const sts: number[] = []
+    const indices: number[] = []
+
+    const cornerUVs = corners.map((c) => {
+      const clip = Matrix4.multiplyByVector(vp, new Cartesian4(c.x, c.y, c.z, 1), new Cartesian4())
+      // NDC -> UV：先归一到 [0,1]，再做镜像校正（画面水平方向与投影面东西向相反）
+      const ndcU = clip.x / clip.w
+      const ndcV = clip.y / clip.w
+      // NDC -> UV：归一到 [0,1]。GLSL 纹理 v 轴向下（v=0 为图像顶部），
+      // ndcV 向上为正，故 v 与 ndcV 同向映射；画面左右与投影面东西向一致，u 不镜像
+      return {
+        u: 0.5 + ndcU * 0.5,
+        v: 0.5 + ndcV * 0.5,
+      }
+    })
+
+    for (let j = 0; j <= N; j++) {
+      const t = j / N // 沿左右边：TL->BL
+      for (let i = 0; i <= N; i++) {
+        const s = i / N // 沿上下边：TL->TR
+        // 双线性插值位置
+        const top = Cartesian3.lerp(corners[0], corners[1], s, new Cartesian3())
+        const bottom = Cartesian3.lerp(corners[3], corners[2], s, new Cartesian3())
+        const pos = Cartesian3.lerp(top, bottom, t, new Cartesian3())
+        positions.push(pos.x, pos.y, pos.z)
+        // 双线性插值 UV
+        const uvTop = {
+          u: cornerUVs[0].u + (cornerUVs[1].u - cornerUVs[0].u) * s,
+          v: cornerUVs[0].v + (cornerUVs[1].v - cornerUVs[0].v) * s,
+        }
+        const uvBottom = {
+          u: cornerUVs[3].u + (cornerUVs[2].u - cornerUVs[3].u) * s,
+          v: cornerUVs[3].v + (cornerUVs[2].v - cornerUVs[3].v) * s,
+        }
+        sts.push(uvTop.u + (uvBottom.u - uvTop.u) * t, uvTop.v + (uvBottom.v - uvTop.v) * t)
+      }
+    }
+
+    for (let j = 0; j < N; j++) {
+      for (let i = 0; i < N; i++) {
+        const a = j * (N + 1) + i
+        const b = a + 1
+        const c = a + (N + 1)
+        const d = c + 1
+        indices.push(a, c, b, b, c, d)
+      }
+    }
+
+    // flat 材质只需要 position 与 st；normal/bitangent/tangent/color 运行时并非必填，
+    // 类型定义把全量 attributes 标为必填，这里收窄断言
+    const geometry = new Geometry({
+      attributes: {
+        position: new GeometryAttribute({
+          componentDatatype: ComponentDatatype.DOUBLE,
+          componentsPerAttribute: 3,
+          values: positions,
+        }),
+        st: new GeometryAttribute({
+          componentDatatype: ComponentDatatype.FLOAT,
+          componentsPerAttribute: 2,
+          values: new Float32Array(sts),
+        }),
+      } as any,
+      indices: new Uint16Array(indices),
+      primitiveType: PrimitiveType.TRIANGLES,
+      boundingSphere: BoundingSphere.fromPoints(corners),
+    })
+
     return new Primitive({
       geometryInstances: [new GeometryInstance({
         id: 'video-projection',
-        geometry: PolygonGeometry.fromPositions({
-          positions: c,
-          vertexFormat: MaterialAppearance.MaterialSupport.ALL.vertexFormat,
-          perPositionHeight: true,
-        }) as any,
+        geometry,
       })],
       appearance: new MaterialAppearance({
-        material: mat,
-        faceForward: false,
+        flat: true,
+        material: Material.fromType('Image', {
+          image: cnv,
+          repeat: new Cartesian2(1, 1),
+        }),
         translucent: true,
-        closed: true,
       }),
       asynchronous: false,
     })
@@ -281,7 +345,7 @@ czm_material czm_getMaterial(czm_materialInput mi) {
       drawFrame()
       if (!trapezoidPrimitive || trapezoidPrimitive.isDestroyed() || !cnv) return
       const mat = (trapezoidPrimitive.appearance as MaterialAppearance).material as any
-      const u = mat?._uniforms?.u_tex
+      const u = mat?._uniforms?.image
       if (u?.texture?.copyFrom) {
         u.texture.copyFrom({ source: cnv })
       }
@@ -290,23 +354,57 @@ czm_material czm_getMaterial(czm_materialInput mi) {
   }
 
   // ---- public ----
-  function init() {
+  async function init() {
     cnv = document.createElement('canvas')
     cnv.width = videoElement.videoWidth || 1280
     cnv.height = videoElement.videoHeight || 720
 
     const corners = computeCorners()
+
+    // 梯形四角由射线-椭球求交得出，高度为椭球面 0；开启地形后青岛地区海拔数十米，
+    // 投影面会被整体埋入地形。sampleHeight/sampleHeightMostDetailed 依赖深度拾取，
+    // 在自研 GeoTerrainProvider 下会抛错或返回无效高度，因此改用 globe.getHeight
+    // （同步，基于已加载地形瓦片，失败返回 undefined）；轮询等瓦片就绪，
+    // 只有全部四角拿到有效高度才应用——部分生效会让几何构建遇混合高度直接炸渲染。
+    try {
+      let heights: number[] | null = null
+      // 影像/地形瓦片就绪通常需 5-15s，必须覆盖到，否则梯形将按椭球面 0 高度创建并被埋
+      for (let attempt = 0; attempt < 30; attempt++) {
+        const hs = corners.map(c => viewer.scene.globe.getHeight(Ellipsoid.WGS84.cartesianToCartographic(c)))
+        if (hs.every(h => h !== undefined && Number.isFinite(h) && h > 0)) {
+          heights = hs as number[]
+          break
+        }
+        await new Promise(resolve => setTimeout(resolve, 1000))
+      }
+      if (heights) {
+        const lifted = corners.map((c, i) => {
+          const carto = Ellipsoid.WGS84.cartesianToCartographic(c)
+          return Ellipsoid.WGS84.cartographicToCartesian(
+            new Cartographic(carto.longitude, carto.latitude, heights![i] + 2),
+          )
+        })
+        corners.splice(0, corners.length, ...lifted)
+      }
+    }
+    catch {
+      // 地形未就绪时保持椭球面位置
+    }
+
     frustumLines = makeLines(corners)
     outlineEntity = makeOutline(corners)
     droneEntity = loadModel()
 
     try {
-      trapezoidPrimitive = makePrimitive(corners, makeMaterial(buildVP(), cnv))
+      cnv.getContext('2d') // 惰性取 ctx（drawFrame 用）
+      ctx = cnv.getContext('2d')
+      drawFrame()
+      trapezoidPrimitive = makePrimitive(corners, buildVP())
       viewer.scene.primitives.add(trapezoidPrimitive)
       startLoop()
     }
     catch (e) {
-      console.warn('[drone-projection] 材质失败:', e)
+      console.warn('[drone-projection] 投影构建失败:', e)
     }
   }
 
