@@ -8,10 +8,13 @@ import {
   Math as CesiumMath,
   Color,
   ComponentDatatype,
+  ConstantPositionProperty,
+  ConstantProperty,
   Ellipsoid,
   Geometry,
   GeometryAttribute,
   GeometryInstance,
+  HeadingPitchRoll,
   IntersectionTests,
   Material,
   MaterialAppearance,
@@ -37,11 +40,12 @@ interface DroneConfig {
 /**
  * 无人机视频地面投影 — 投影纹理映射
  *
- * 将无人机视频画面按视锥透视投影贴到地面：
- * 1. cameraAxes 在 ENU 局部系按欧拉角构造相机轴，经 eastNorthUpToFixedFrame 变换到 ECEF；
- * 2. computeCorners 用四条视锥棱与椭球求交得到地面四角（并按 globe.getHeight 抬升贴地形）；
- * 3. buildVP 构造无人机相机的 view-projection 矩阵，四角过 VP 得到视频 UV，
- *    UV 烘焙进自定义三角网格的 st 属性，材质用 ImageType 按 st 采样视频画布。
+ * 将无人机视频画面按视锥透视投影贴到地面，且投影随无人机飞行动态跟随：
+ * 1. 相机在 ENU 局部系按欧拉角构造相机轴，经 eastNorthUpToFixedFrame 变换到 ECEF；
+ * 2. 四条视锥棱与椭球求交得到地面四角，按 globe.getHeight 抬升贴住高程；
+ * 3. 四角过无人机相机 VP 矩阵得到视频 UV，UV 烘焙进自定义三角网格的 st 属性，
+ *    材质用 ImageType 按 st 采样视频画布；
+ * 4. preRender 每帧更新无人机位置与视频纹理，节流 500ms 重建投影几何跟随飞行。
  * 注意：不可用 Matrix4 构造函数手写 view 矩阵（构造与 multiplyByVector 主序组合等价转置），
  * 也不可在 material 片元里用 czm_inverseModelView 反算世界坐标（会产生 NaN，两者都曾导致投影不可见）。
  */
@@ -60,24 +64,47 @@ export function useDroneProjection(options: {
   let cnv: HTMLCanvasElement | null = null
   let ctx: CanvasRenderingContext2D | null = null
 
-  const dronePos = Cartesian3.fromDegrees(
-    config.longitude,
-    config.latitude,
-    config.altitude,
-  )
+  // 飞行参数：绕初始位置做圆周巡航
+  const FLIGHT_RADIUS = 250 // 巡逻半径（米）
+  const FLIGHT_PERIOD = 60 // 绕一圈秒数
+  const PROJ_UPDATE_INTERVAL = 500 // 投影重建节流（毫秒）
+  let startTime = 0
+  let lastProjUpdate = 0
+
+  // 无人机当前状态（preRender 每帧更新）
+  let currentLng = config.longitude
+  let currentLat = config.latitude
+  let currentHeadingDeg = config.heading
+
+  // ---- 无人机当前位置（时间驱动的圆周巡航） ----
+  function droneState(t: number) {
+    const theta = (t / FLIGHT_PERIOD) * Math.PI * 2
+    // 圆周运动（米）：沿东/北方向偏移，高度恒定
+    const east = FLIGHT_RADIUS * Math.cos(theta)
+    const north = FLIGHT_RADIUS * Math.sin(theta)
+    const lng = config.longitude + east / (111320 * Math.cos(CesiumMath.toRadians(config.latitude)))
+    const lat = config.latitude + north / 111320
+    // 航向跟随切线方向（从北顺时针计）
+    const headingDeg = CesiumMath.toDegrees(theta) + 90
+    return { lng, lat, headingDeg }
+  }
+
+  function droneCartesian(lng: number, lat: number) {
+    return Cartesian3.fromDegrees(lng, lat, config.altitude)
+  }
 
   // ---- 手工构造 camera 坐标系 (heading → pitch → roll) ----
-  // 轴向量先在 ENU 局部系（E=(1,0,0) 东, N=(0,1,0) 北, U=(0,0,1) 天）里按欧拉角构造，
+  // 轴向量先在无人机位置的 ENU 局部系（E=东, N=北, U=天）里按欧拉角构造，
   // 再经 ENU→ECEF 旋转矩阵变换到世界系。注意不能把 ENU 基向量直接当 ECEF 用——
   // ECEF 的 z 轴指向北极而非「天上」，直接混用会导致视锥体四棱大部分打向天空或远端。
-  const enuRotation = Matrix4.getRotation(
-    Transforms.eastNorthUpToFixedFrame(dronePos),
-    new Matrix3(),
-  )
-  const enuToEcef = (v: Cartesian3) => Matrix3.multiplyByVector(enuRotation, v, new Cartesian3())
+  function cameraAxes(pos: Cartesian3, headingDeg: number) {
+    const enuRotation = Matrix4.getRotation(
+      Transforms.eastNorthUpToFixedFrame(pos),
+      new Matrix3(),
+    )
+    const enuToEcef = (v: Cartesian3) => Matrix3.multiplyByVector(enuRotation, v, new Cartesian3())
 
-  function cameraAxes() {
-    const h = CesiumMath.toRadians(config.heading)
+    const h = CesiumMath.toRadians(headingDeg)
     const p = CesiumMath.toRadians(config.pitch)
     const r = CesiumMath.toRadians(config.roll)
 
@@ -134,8 +161,8 @@ export function useDroneProjection(options: {
   }
 
   // ---- 视锥体地面交点 ----
-  function computeCorners(): Cartesian3[] {
-    const { look, right, up } = cameraAxes()
+  function computeCorners(pos: Cartesian3, headingDeg: number): Cartesian3[] {
+    const { look, right, up } = cameraAxes(pos, headingDeg)
     const e = Ellipsoid.WGS84
     const th = Math.tan(CesiumMath.toRadians(config.hfov) / 2)
     const tv = Math.tan(CesiumMath.toRadians(config.vfov) / 2)
@@ -155,7 +182,7 @@ export function useDroneProjection(options: {
       Cartesian3.add(dir, uy, dir)
       Cartesian3.normalize(dir, dir)
 
-      const ray = new Ray(dronePos, dir)
+      const ray = new Ray(pos, dir)
       const iv = IntersectionTests.rayEllipsoid(ray, e)
       if (iv && iv.start >= 0)
         return Ray.getPoint(ray, iv.start)
@@ -169,9 +196,23 @@ export function useDroneProjection(options: {
     })
   }
 
-  // ---- VP 矩阵 (shader 采样用) ----
-  function buildVP(): Matrix4 {
-    const { look, right, up } = cameraAxes()
+  // ---- 四角贴地形：globe.getHeight 同步取已加载瓦片的高程，失败返回 undefined ----
+  function liftCorners(corners: Cartesian3[]) {
+    const lifted = corners.map((c) => {
+      const carto = Ellipsoid.WGS84.cartesianToCartographic(c)
+      const h = viewer.scene.globe.getHeight(carto)
+      if (h === undefined || !Number.isFinite(h))
+        return c
+      return Ellipsoid.WGS84.cartographicToCartesian(
+        new Cartographic(carto.longitude, carto.latitude, h + 2),
+      )
+    })
+    corners.splice(0, corners.length, ...lifted)
+  }
+
+  // ---- VP 矩阵 (UV 烘焙用) ----
+  function buildVP(pos: Cartesian3, headingDeg: number): Matrix4 {
+    const { look, right, up } = cameraAxes(pos, headingDeg)
 
     // view: world(ECEF) → camera，旋转为相机基的转置（行 = 相机轴），
     // 平移 = -Rᵀ·dronePos。经验证 view(无人机前方 700m 点) = (0,0,-700) 符合 OpenGL 惯例。
@@ -189,7 +230,7 @@ export function useDroneProjection(options: {
       -look.z,
     ])
     const trans = Cartesian3.multiplyByScalar(
-      Matrix3.multiplyByVector(rotT, dronePos, new Cartesian3()),
+      Matrix3.multiplyByVector(rotT, pos, new Cartesian3()),
       -1,
       new Cartesian3(),
     )
@@ -213,10 +254,11 @@ export function useDroneProjection(options: {
     ctx.drawImage(videoElement, 0, 0, cnv.width, cnv.height)
   }
 
-  // ---- 梯形 primitive ----
-  // UV 烘焙进几何体：梯形细分为三角网格，每个顶点的视频 UV 在 JS 侧用 VP 矩阵算好存进 st 属性，
+  // ---- 梯形 primitive（UV 烘焙进几何体）----
+  // 梯形细分为三角网格，每个顶点的视频 UV 在 JS 侧用 VP 矩阵算好存进 st 属性，
   // 材质用官方 ImageType 按 st 采样——不依赖任何 czm 内部矩阵，规避 material 阶段
-  // czm_inverseModelView 产生 NaN/错误坐标的问题（该问题曾导致投影整体不可见）
+  // czm_inverseModelView 产生 NaN/错误坐标的问题（该问题曾导致投影整体不可见）。
+  // 无人机飞行时整体重建（节流 500ms），Primitive 可直接销毁重建。
   function makePrimitive(corners: Cartesian3[], vp: Matrix4): Primitive {
     // 四角顺序 TL, TR, BR, BL；用双线性插值把 (i, j) 网格点参数化为角点组合
     const N = 16 // 每边细分段数
@@ -310,7 +352,7 @@ export function useDroneProjection(options: {
   function makeLines(corners: Cartesian3[]): Entity[] {
     return corners.map(c => viewer.entities.add({
       polyline: {
-        positions: [dronePos, c],
+        positions: [droneCartesian(currentLng, currentLat), c],
         material: Color.YELLOW,
         width: 2,
         clampToGround: false,
@@ -330,7 +372,11 @@ export function useDroneProjection(options: {
   function loadModel(): Entity {
     return viewer.entities.add({
       name: 'UAV',
-      position: dronePos,
+      position: droneCartesian(currentLng, currentLat),
+      orientation: Transforms.headingPitchRollQuaternion(
+        droneCartesian(currentLng, currentLat),
+        new HeadingPitchRoll(CesiumMath.toRadians(currentHeadingDeg), 0, 0),
+      ),
       model: {
         uri: '/static/models/glb/CesiumDrone.glb',
         minimumPixelSize: 64,
@@ -339,9 +385,48 @@ export function useDroneProjection(options: {
     })
   }
 
-  // ---- 每帧更新纹理 ----
+  // ---- 投影跟随无人机：重算四角贴地形、更新线框/轮廓、重建投影网格 ----
+  function updateProjection() {
+    const pos = droneCartesian(currentLng, currentLat)
+    const corners = computeCorners(pos, currentHeadingDeg)
+    liftCorners(corners)
+
+    // 更新线框与轮廓（动态赋值需 ConstantProperty 包装）
+    frustumLines.forEach((line, i) => {
+      line.polyline!.positions = new ConstantProperty([pos, corners[i]])
+    })
+    outlineEntity!.polyline!.positions = new ConstantProperty([...corners, corners[0]])
+
+    // 重建投影网格（旧的销毁换新）
+    if (trapezoidPrimitive && !trapezoidPrimitive.isDestroyed())
+      viewer.scene.primitives.remove(trapezoidPrimitive)
+    trapezoidPrimitive = makePrimitive(corners, buildVP(pos, currentHeadingDeg))
+    viewer.scene.primitives.add(trapezoidPrimitive)
+  }
+
+  // ---- 每帧更新：无人机飞行、视频纹理；节流重建投影几何 ----
   function startLoop() {
+    startTime = performance.now()
     preRenderListener = () => {
+      const now = performance.now()
+      const t = (now - startTime) / 1000
+
+      // 无人机圆周巡航（每帧）
+      const state = droneState(t)
+      currentLng = state.lng
+      currentLat = state.lat
+      currentHeadingDeg = state.headingDeg
+      const pos = droneCartesian(currentLng, currentLat)
+      if (droneEntity) {
+        droneEntity.position = new ConstantPositionProperty(pos)
+        droneEntity.orientation = new ConstantProperty(
+          Transforms.headingPitchRollQuaternion(
+            pos,
+            new HeadingPitchRoll(CesiumMath.toRadians(currentHeadingDeg), 0, 0),
+          ),
+        )
+      }
+
       drawFrame()
       if (!trapezoidPrimitive || trapezoidPrimitive.isDestroyed() || !cnv) return
       const mat = (trapezoidPrimitive.appearance as MaterialAppearance).material as any
@@ -349,57 +434,39 @@ export function useDroneProjection(options: {
       if (u?.texture?.copyFrom) {
         u.texture.copyFrom({ source: cnv })
       }
+
+      // 投影几何节流重建（跟随飞行 + 贴地形）
+      if (now - lastProjUpdate > PROJ_UPDATE_INTERVAL) {
+        lastProjUpdate = now
+        try {
+          updateProjection()
+        }
+        catch { // 地形瓦片未就绪等瞬态失败，下个节流周期重试
+        }
+      }
     }
     viewer.scene.preRender.addEventListener(preRenderListener)
   }
 
   // ---- public ----
-  async function init() {
+  function init() {
     cnv = document.createElement('canvas')
     cnv.width = videoElement.videoWidth || 1280
     cnv.height = videoElement.videoHeight || 720
 
-    const corners = computeCorners()
-
-    // 梯形四角由射线-椭球求交得出，高度为椭球面 0；开启地形后青岛地区海拔数十米，
-    // 投影面会被整体埋入地形。sampleHeight/sampleHeightMostDetailed 依赖深度拾取，
-    // 在自研 GeoTerrainProvider 下会抛错或返回无效高度，因此改用 globe.getHeight
-    // （同步，基于已加载地形瓦片，失败返回 undefined）；轮询等瓦片就绪，
-    // 只有全部四角拿到有效高度才应用——部分生效会让几何构建遇混合高度直接炸渲染。
-    try {
-      let heights: number[] | null = null
-      // 影像/地形瓦片就绪通常需 5-15s，必须覆盖到，否则梯形将按椭球面 0 高度创建并被埋
-      for (let attempt = 0; attempt < 30; attempt++) {
-        const hs = corners.map(c => viewer.scene.globe.getHeight(Ellipsoid.WGS84.cartesianToCartographic(c)))
-        if (hs.every(h => h !== undefined && Number.isFinite(h) && h > 0)) {
-          heights = hs as number[]
-          break
-        }
-        await new Promise(resolve => setTimeout(resolve, 1000))
-      }
-      if (heights) {
-        const lifted = corners.map((c, i) => {
-          const carto = Ellipsoid.WGS84.cartesianToCartographic(c)
-          return Ellipsoid.WGS84.cartographicToCartesian(
-            new Cartographic(carto.longitude, carto.latitude, heights![i] + 2),
-          )
-        })
-        corners.splice(0, corners.length, ...lifted)
-      }
-    }
-    catch {
-      // 地形未就绪时保持椭球面位置
-    }
+    // 初始投影（椭圆面位置即可，节流循环会很快用 getHeight 抬升贴高程）
+    const pos = droneCartesian(currentLng, currentLat)
+    const corners = computeCorners(pos, currentHeadingDeg)
+    liftCorners(corners)
 
     frustumLines = makeLines(corners)
     outlineEntity = makeOutline(corners)
     droneEntity = loadModel()
 
     try {
-      cnv.getContext('2d') // 惰性取 ctx（drawFrame 用）
       ctx = cnv.getContext('2d')
       drawFrame()
-      trapezoidPrimitive = makePrimitive(corners, buildVP())
+      trapezoidPrimitive = makePrimitive(corners, buildVP(pos, currentHeadingDeg))
       viewer.scene.primitives.add(trapezoidPrimitive)
       startLoop()
     }
