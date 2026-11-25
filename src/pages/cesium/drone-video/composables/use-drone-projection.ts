@@ -57,6 +57,7 @@ export function useDroneProjection(options: {
   const { viewer, videoElement, config } = options
 
   let trapezoidPrimitive: Primitive | null = null
+  let oldPrimitive: Primitive | null = null // 待销毁的上一代 primitive（新代 ready 后移除，消除闪烁）
   let frustumLines: Entity[] = []
   let outlineEntity: Entity | null = null
   let droneEntity: Entity | null = null
@@ -67,9 +68,13 @@ export function useDroneProjection(options: {
   // 飞行参数：绕初始位置做圆周巡航
   const FLIGHT_RADIUS = 250 // 巡逻半径（米）
   const FLIGHT_PERIOD = 60 // 绕一圈秒数
-  const PROJ_UPDATE_INTERVAL = 500 // 投影重建节流（毫秒）
+  const PROJ_UPDATE_INTERVAL = 800 // 投影重建节流（毫秒）
   let startTime = 0
   let lastProjUpdate = 0
+
+  // 上一次成功采样的四角椭球高（无人机移动后新位置瓦片未就绪时沿用，
+  // 避免个别角回退到椭球面 0 插进山体）
+  let lastCornerHeights: number[] | null = null
 
   // 无人机当前状态（preRender 每帧更新）
   let currentLng = config.longitude
@@ -197,14 +202,25 @@ export function useDroneProjection(options: {
   }
 
   // ---- 四角贴地形：globe.getHeight 同步取已加载瓦片的高程，失败返回 undefined ----
+  // 保守策略：全部角都拿到高度才应用；任一角失败则沿用上一组高度（按角点的
+  // 经纬度重算），保证梯形永远浮在高程之上，绝不插进山体。
+  const TERRAIN_MARGIN = 3 // 贴地余量（米）
   function liftCorners(corners: Cartesian3[]) {
-    const lifted = corners.map((c) => {
-      const carto = Ellipsoid.WGS84.cartesianToCartographic(c)
-      const h = viewer.scene.globe.getHeight(carto)
-      if (h === undefined || !Number.isFinite(h))
-        return c
+    const cartos = corners.map(c => Ellipsoid.WGS84.cartesianToCartographic(c))
+    const hs = cartos.map(carto => viewer.scene.globe.getHeight(carto))
+
+    const usable = hs.every(h => h !== undefined && Number.isFinite(h))
+    if (usable) {
+      lastCornerHeights = hs as number[]
+    }
+    else if (!lastCornerHeights || lastCornerHeights.length !== corners.length) {
+      return // 从未成功过（初始瓦片未就绪），保持椭球面位置
+    }
+
+    const src = usable ? (hs as number[]) : lastCornerHeights
+    const lifted = corners.map((c, i) => {
       return Ellipsoid.WGS84.cartographicToCartesian(
-        new Cartographic(carto.longitude, carto.latitude, h + 2),
+        new Cartographic(cartos[i].longitude, cartos[i].latitude, src[i] + TERRAIN_MARGIN),
       )
     })
     corners.splice(0, corners.length, ...lifted)
@@ -397,9 +413,10 @@ export function useDroneProjection(options: {
     })
     outlineEntity!.polyline!.positions = new ConstantProperty([...corners, corners[0]])
 
-    // 重建投影网格（旧的销毁换新）
+    // 先建新代 primitive，其 ready 后在 preRender 里移除旧代——
+    // 避免「销毁旧 → 下帧才有新」之间的渲染空窗（这是投影闪烁的根因）
     if (trapezoidPrimitive && !trapezoidPrimitive.isDestroyed())
-      viewer.scene.primitives.remove(trapezoidPrimitive)
+      oldPrimitive = trapezoidPrimitive
     trapezoidPrimitive = makePrimitive(corners, buildVP(pos, currentHeadingDeg))
     viewer.scene.primitives.add(trapezoidPrimitive)
   }
@@ -428,6 +445,13 @@ export function useDroneProjection(options: {
       }
 
       drawFrame()
+      // 旧代投影 primitive ready 后移除（与新代共存期间画面无空窗，消除闪烁）
+      if (oldPrimitive) {
+        if (!oldPrimitive.isDestroyed() && oldPrimitive.ready) {
+          viewer.scene.primitives.remove(oldPrimitive)
+          oldPrimitive = null
+        }
+      }
       if (!trapezoidPrimitive || trapezoidPrimitive.isDestroyed() || !cnv) return
       const mat = (trapezoidPrimitive.appearance as MaterialAppearance).material as any
       const u = mat?._uniforms?.image
@@ -482,6 +506,8 @@ export function useDroneProjection(options: {
       if (droneEntity) viewer.entities.remove(droneEntity)
       frustumLines.forEach(le => viewer.entities.remove(le))
       if (outlineEntity) viewer.entities.remove(outlineEntity)
+      if (oldPrimitive && !oldPrimitive.isDestroyed())
+        viewer.scene.primitives.remove(oldPrimitive)
       if (trapezoidPrimitive && !trapezoidPrimitive.isDestroyed())
         viewer.scene.primitives.remove(trapezoidPrimitive)
     }
@@ -490,6 +516,7 @@ export function useDroneProjection(options: {
     droneEntity = null
     frustumLines = []
     outlineEntity = null
+    oldPrimitive = null
     trapezoidPrimitive = null
     cnv = null
     ctx = null
