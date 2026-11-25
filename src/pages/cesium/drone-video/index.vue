@@ -1,6 +1,7 @@
 <template>
   <div class="relative h-full w-full">
-    <CesiumMap />
+    <!-- 暂时关闭地形，先保证投影渲染稳定不闪烁；贴高程另行处理 -->
+    <CesiumMap :terrain="false" />
 
     <video
       ref="videoRef"
