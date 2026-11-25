@@ -1,6 +1,6 @@
 <template>
   <div class="relative h-full w-full">
-    <CesiumMap />
+    <CesiumMap :terrain="false" />
 
     <video
       ref="videoRef"

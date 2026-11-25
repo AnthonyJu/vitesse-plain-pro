@@ -344,7 +344,7 @@ export function useDroneProjection(options: {
         }, false),
         material: Color.YELLOW,
         depthFailMaterial: Color.YELLOW.withAlpha(0.9),
-        width: 10,
+        width: 2,
         clampToGround: false,
       },
     }))
@@ -359,7 +359,7 @@ export function useDroneProjection(options: {
         }, false),
         material: Color.RED,
         depthFailMaterial: Color.RED.withAlpha(0.9),
-        width: 8,
+        width: 2,
         clampToGround: false,
       },
     })
