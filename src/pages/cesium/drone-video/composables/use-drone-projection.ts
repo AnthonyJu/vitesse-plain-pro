@@ -1,9 +1,11 @@
 import type { Entity, Viewer } from 'cesium'
 import {
   BoundingSphere,
+  CallbackProperty,
   Cartesian2,
   Cartesian3,
   Cartesian4,
+  Cartographic,
   Math as CesiumMath,
   Color,
   ComponentDatatype,
@@ -66,6 +68,7 @@ export function useDroneProjection(options: {
   const FLIGHT_RADIUS = 250 // 巡逻半径（米）
   const FLIGHT_PERIOD = 60 // 绕一圈秒数
   const TERRAIN_MARGIN = 3 // 贴地余量（米）
+  const LINE_LIFT = 8 // 线框/轮廓在投影面之上的额外高度（米），避免共面被覆盖
   let startTime = 0
 
   // 无人机当前状态（preRender 每帧更新）
@@ -305,38 +308,58 @@ export function useDroneProjection(options: {
     return localCorners.map(c => Matrix4.multiplyByPoint(m, c, new Cartesian3()))
   }
 
-  // ---- 地形抬升：取四角地形高度最大值，保证整块面浮在最高点之上（不插地）----
-  // 采样失败时沿用上次值；地形图层关闭时 getHeight 返回 undefined，抬升保持 0。
+  // 沿天向抬高一个点（线框浮在投影面之上，避免共面被覆盖）
+  function liftPoint(p: Cartesian3, meters: number) {
+    const carto = Ellipsoid.WGS84.cartesianToCartographic(p)
+    return Ellipsoid.WGS84.cartographicToCartesian(
+      new Cartographic(carto.longitude, carto.latitude, carto.height + meters),
+    )
+  }
+
+  // ---- 地形抬升：贴合梯形中心的地形高度 ----
+  // 取四角地形高度的中位数：投影面贴在地面附近，山丘自然遮挡它
+  // （真实光影投影本就会被地形遮挡；抬到最高点反而整块浮空）。
+  // 采样失败时沿用上次值；全部不可用时保持 0（无地形场景即椭球面）。
   function updateTerrainLift(corners: Cartesian3[]) {
-    const hs = corners.map((c) => {
-      const carto = Ellipsoid.WGS84.cartesianToCartographic(c)
-      return viewer.scene.globe.getHeight(carto)
-    })
-    const usable = hs.filter((h): h is number => h !== undefined && Number.isFinite(h))
-    if (!usable.length)
+    const hs = corners
+      .map(c => viewer.scene.globe.getHeight(Ellipsoid.WGS84.cartesianToCartographic(c)))
+      .filter((h): h is number => h !== undefined && Number.isFinite(h))
+    if (!hs.length)
       return
-    const maxH = Math.max(...usable)
-    // 几何四角在椭球面 0，需抬到 maxH + 余量
-    terrainLift = maxH + TERRAIN_MARGIN
+    const sorted = [...hs].sort((a, b) => a - b)
+    terrainLift = sorted[Math.floor(sorted.length / 2)] + TERRAIN_MARGIN
   }
 
   // ---- 辅助元素 ----
-  function makeLines(corners: Cartesian3[]): Entity[] {
-    return corners.map(c => viewer.entities.add({
+  // 动态线必须用 CallbackProperty：每帧新建 ConstantProperty 会持续触发 polyline 几何重建，
+  // 几何永远处于重建中而无法渲染（这是「线数据正确但看不见」的根因）。
+  // 回调内读取最新的无人机位置与四角，几何只构建一次。
+  function makeLines(): Entity[] {
+    return [0, 1, 2, 3].map(i => viewer.entities.add({
       polyline: {
-        positions: [droneCartesian(currentLng, currentLat), c],
+        positions: new CallbackProperty(() => {
+          const pos = droneCartesian(currentLng, currentLat)
+          const corners = worldCorners(pos, currentHeadingDeg)
+          return [pos, liftPoint(corners[i], LINE_LIFT)]
+        }, false),
         material: Color.YELLOW,
-        width: 2,
+        depthFailMaterial: Color.YELLOW.withAlpha(0.9),
+        width: 10,
         clampToGround: false,
       },
     }))
   }
-  function makeOutline(corners: Cartesian3[]): Entity {
+  function makeOutline(): Entity {
     return viewer.entities.add({
       polyline: {
-        positions: [...corners, corners[0]],
+        positions: new CallbackProperty(() => {
+          const pos = droneCartesian(currentLng, currentLat)
+          const corners = worldCorners(pos, currentHeadingDeg).map(c => liftPoint(c, LINE_LIFT))
+          return [...corners, corners[0]]
+        }, false),
         material: Color.RED,
-        width: 2,
+        depthFailMaterial: Color.RED.withAlpha(0.9),
+        width: 8,
         clampToGround: false,
       },
     })
@@ -382,15 +405,9 @@ export function useDroneProjection(options: {
 
       // 投影矩阵随飞行更新（不重建几何）
       if (trapezoidPrimitive && !trapezoidPrimitive.isDestroyed()) {
-        const corners = worldCorners(pos, currentHeadingDeg)
-        updateTerrainLift(corners)
+        // 先按当前 lift 取一次角点更新地形抬升，再重取角点——保证面与线用同一 lift
+        updateTerrainLift(worldCorners(pos, currentHeadingDeg))
         trapezoidPrimitive.modelMatrix = projectionMatrix(pos, currentHeadingDeg)
-
-        // 线框与轮廓跟随（entity 动态属性，不涉及重建）
-        frustumLines.forEach((line, i) => {
-          line.polyline!.positions = new ConstantProperty([pos, corners[i]])
-        })
-        outlineEntity!.polyline!.positions = new ConstantProperty([...corners, corners[0]])
 
         // 视频纹理逐帧刷新
         const mat = (trapezoidPrimitive.appearance as MaterialAppearance).material as any
@@ -413,10 +430,9 @@ export function useDroneProjection(options: {
     localCorners = computeLocalCorners()
 
     const pos = droneCartesian(currentLng, currentLat)
-    const corners = worldCorners(pos, currentHeadingDeg)
 
-    frustumLines = makeLines(corners)
-    outlineEntity = makeOutline(corners)
+    frustumLines = makeLines()
+    outlineEntity = makeOutline()
     droneEntity = loadModel()
 
     try {
