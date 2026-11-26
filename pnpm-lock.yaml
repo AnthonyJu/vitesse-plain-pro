@@ -152,6 +152,9 @@ importers:
       vue-router:
         specifier: ^5.5.0
         version: 5.5.1(@vue/compiler-sfc@3.5.45)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.45(typescript@6.0.3)))(rolldown@1.2.19)(vite@8.3.8(@types/node@25.9.1)(jiti@2.7.0)(sass@1.108.2)(terser@5.48.0)(yaml@2.9.1))(vue@3.5.45(typescript@6.0.3))
+      vue3-slide-verify:
+        specifier: ^1.1.8
+        version: 1.1.8(typescript@6.0.3)
       xgplayer:
         specifier: ^3.0.24
         version: 3.0.24(core-js@3.49.0)
@@ -7012,6 +7015,9 @@ packages:
     hasBin: true
     peerDependencies:
       typescript: '>=5.0.0'
+
+  vue3-slide-verify@1.1.8:
+    resolution: {integrity: sha512-qsGXM0w0pkPnI10p58neHQNAkMiGdX8ijGkvRo6eIYbFn3+6fQE05t8afdQsCY9llgG1chDrRD7H0XxV3Ts9Cw==}
 
   vue@3.5.45:
     resolution: {integrity: sha512-3cvsib8m9c0vB24+MDKsgcW4+Da4xaBl9Z/5Tbm2pmSIsRPxcil4cdXjXlVsmJ2g64XJo5h+IRd7rsdGT9pZaw==}
@@ -15360,6 +15366,12 @@ snapshots:
       '@volar/typescript': 2.4.30(typescript@6.0.3)
       '@vue/language-core': 3.3.14
       typescript: 6.0.3
+
+  vue3-slide-verify@1.1.8(typescript@6.0.3):
+    dependencies:
+      vue: 3.5.45(typescript@6.0.3)
+    transitivePeerDependencies:
+      - typescript
 
   vue@3.5.45(typescript@6.0.3):
     dependencies:
