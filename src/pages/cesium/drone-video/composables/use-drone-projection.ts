@@ -2,7 +2,6 @@ import type { Entity, Viewer } from 'cesium'
 import {
   BoundingSphere,
   CallbackProperty,
-  Cartesian2,
   Cartesian3,
   Cartesian4,
   Cartographic,
@@ -45,9 +44,13 @@ interface DroneConfig {
  *
  * 1. 本地四角：heading=0 的视锥四棱与「无人机正下方 altitude 米水平面」求交，
  *    得到固定的本地 ENU 米坐标；UV 用固定 VP 矩阵算好烘焙进 st 属性；
- * 2. 材质用 ImageType 按 st 采样视频画布，不依赖任何 czm 内部矩阵
+ * 2. 材质用 ImageType 按 st 采样视频元素，不依赖任何 czm 内部矩阵
  *    （material 片元里用 czm_inverseModelView 反算世界坐标会产生 NaN，曾导致投影整体不可见）；
  * 3. 每帧 modelMatrix = ENU→ECEF(无人机位置) × 抬升(天向) × 绕天轴旋转(-heading)。
+ *
+ * 纹理源必须直接是 <video>：Cesium 的 createTexture2DUpdateFunction 只对 HTMLVideoElement
+ * 每帧 copyFrom；HTMLCanvasElement 仅在对象身份变化时重新上传，同一个 canvas 永远不刷新
+ * （曾用「每帧 drawImage 到 canvas + 手动 copyFrom」导致画面定格）。
  */
 export function useDroneProjection(options: {
   viewer: Viewer
@@ -61,8 +64,6 @@ export function useDroneProjection(options: {
   let outlineEntity: Entity | null = null
   let droneEntity: Entity | null = null
   let preRenderListener: (() => void) | null = null
-  let cnv: HTMLCanvasElement | null = null
-  let ctx: CanvasRenderingContext2D | null = null
 
   // 飞行参数：绕初始位置做圆周巡航
   const FLIGHT_RADIUS = 250 // 巡逻半径（米）
@@ -193,14 +194,9 @@ export function useDroneProjection(options: {
     return Matrix4.multiply(proj, view, new Matrix4())
   }
 
-  function drawFrame() {
-    if (!ctx || !cnv || !videoElement.videoWidth) return
-    ctx.drawImage(videoElement, 0, 0, cnv.width, cnv.height)
-  }
-
   // ---- 梯形 primitive（几何只建一次）----
   // 顶点为本地 ENU 米坐标，UV 由固定 VP 烘焙进 st 属性；
-  // 材质 ImageType 按 st 采样视频画布，不依赖 czm 内部矩阵。
+  // 材质 ImageType 按 st 采样视频元素，不依赖 czm 内部矩阵。
   function makePrimitive(corners: Cartesian3[], vp: Matrix4): Primitive {
     const N = 16 // 每边细分段数
     const positions: number[] = []
@@ -274,10 +270,8 @@ export function useDroneProjection(options: {
       })],
       appearance: new MaterialAppearance({
         flat: true,
-        material: Material.fromType('Image', {
-          image: cnv,
-          repeat: new Cartesian2(1, 1),
-        }),
+        // 直接传 video 元素：Cesium 对 HTMLVideoElement 每帧自动 copyFrom 纹理
+        material: Material.fromType('Image', { image: videoElement }),
         translucent: true,
       }),
       asynchronous: false,
@@ -408,25 +402,13 @@ export function useDroneProjection(options: {
         // 先按当前 lift 取一次角点更新地形抬升，再重取角点——保证面与线用同一 lift
         updateTerrainLift(worldCorners(pos, currentHeadingDeg))
         trapezoidPrimitive.modelMatrix = projectionMatrix(pos, currentHeadingDeg)
-
-        // 视频纹理逐帧刷新
-        const mat = (trapezoidPrimitive.appearance as MaterialAppearance).material as any
-        const u = mat?._uniforms?.image
-        if (u?.texture?.copyFrom)
-          u.texture.copyFrom({ source: cnv })
       }
-
-      drawFrame()
     }
     viewer.scene.preRender.addEventListener(preRenderListener)
   }
 
   // ---- public ----
   function init() {
-    cnv = document.createElement('canvas')
-    cnv.width = videoElement.videoWidth || 1280
-    cnv.height = videoElement.videoHeight || 720
-
     localCorners = computeLocalCorners()
 
     const pos = droneCartesian(currentLng, currentLat)
@@ -436,8 +418,6 @@ export function useDroneProjection(options: {
     droneEntity = loadModel()
 
     try {
-      ctx = cnv.getContext('2d')
-      drawFrame()
       trapezoidPrimitive = makePrimitive(localCorners, buildLocalVP())
       trapezoidPrimitive.modelMatrix = projectionMatrix(pos, currentHeadingDeg)
       viewer.scene.primitives.add(trapezoidPrimitive)
@@ -464,8 +444,6 @@ export function useDroneProjection(options: {
     frustumLines = []
     outlineEntity = null
     trapezoidPrimitive = null
-    cnv = null
-    ctx = null
     localCorners = []
     terrainLift = 0
   }
