@@ -1,6 +1,15 @@
 import type { Feature, LineString, Point, Polygon } from 'geojson'
 import * as turf from '@turf/turf'
 
+/**
+ * 测区航线生成：S 形/井字、相机 GSD、拍照点采样与统计逻辑，
+ * 迁移自 drone-platform-front 的 pages/management/airline/composables/generate-mission-route.ts，
+ * 沿用其「旋转多边形 → 垂直扫描线求交 → 蛇形反转 → 两端外延与进出点」的算法结构。
+ */
+
+// 起飞点/地图默认中心（与 useArcgis 初始中心一致），用于最大飞行半径校验
+const MAP_CENTER: [number, number] = [120.38, 36.06]
+
 // 基础设置（新增参数）
 export interface BaseSettings {
   // 最大飞行距离(km)，默认 100
@@ -80,6 +89,9 @@ export interface MissionResult {
 
   // 飞行距离是否超出最大限制
   exceedsLimit: boolean
+
+  // 任务区中心是否超出最大飞行半径
+  exceedsRadius: boolean
 
   // 拍照点
   photoPoints: [number, number][]
@@ -378,6 +390,12 @@ export function generateMissionRoute(params: PlanParams): MissionResult {
     ? (flightDistance / 1000) > baseSettings.maxFlightDistance
     : false
 
+  // 飞行半径校验：任务区质心到默认起飞中心的球面距离
+  const polygonCenter = turf.centerOfMass(polyFeature).geometry.coordinates as [number, number]
+  const exceedsRadius = baseSettings
+    ? turf.distance(turf.point(MAP_CENTER), turf.point(polygonCenter), { units: 'kilometers' }) > baseSettings.maxFlightRadius
+    : false
+
   return {
     areaSqMeters: turf.area(polyFeature).toFixed(2), // 面积平方米
     numOfStrips: routeLines.length, // 航线数
@@ -397,6 +415,8 @@ export function generateMissionRoute(params: PlanParams): MissionResult {
     triggerType: camera.triggerType,
 
     exceedsLimit,
+
+    exceedsRadius,
 
     altitude,
     waypoints,

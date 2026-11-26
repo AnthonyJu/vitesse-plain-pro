@@ -24,8 +24,13 @@ defineProps<{
       <div>拍照频率：<span class="color-gray-900">{{ result.photoIntervalSec }}</span> s</div>
       <div>照片间隔：<span class="color-gray-900">{{ result.distBetweenImages }}</span> m</div>
       <div>
-        是否超限：
+        距离超限：
         <span v-if="result.exceedsLimit" class="color-red-500 font-600">是</span>
+        <span v-else class="color-green-500 font-600">否</span>
+      </div>
+      <div>
+        半径超限：
+        <span v-if="result.exceedsRadius" class="color-red-500 font-600">是</span>
         <span v-else class="color-green-500 font-600">否</span>
       </div>
     </div>
