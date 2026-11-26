@@ -115,9 +115,79 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/arcgis/10_route_draw': RouteRecordInfo<
+      '/arcgis/10_route_draw',
+      '/arcgis/10_route_draw',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/arcgis/11_track_play': RouteRecordInfo<
+      '/arcgis/11_track_play',
+      '/arcgis/11_track_play',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/arcgis/12_layer_tree': RouteRecordInfo<
+      '/arcgis/12_layer_tree',
+      '/arcgis/12_layer_tree',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/arcgis/13_swipe_compare': RouteRecordInfo<
+      '/arcgis/13_swipe_compare',
+      '/arcgis/13_swipe_compare',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/arcgis/14_region_highlight': RouteRecordInfo<
+      '/arcgis/14_region_highlight',
+      '/arcgis/14_region_highlight',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/arcgis/15_visible_area': RouteRecordInfo<
+      '/arcgis/15_visible_area',
+      '/arcgis/15_visible_area',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/arcgis/16_map_thumbnail': RouteRecordInfo<
+      '/arcgis/16_map_thumbnail',
+      '/arcgis/16_map_thumbnail',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/arcgis/17_ptz_sector': RouteRecordInfo<
+      '/arcgis/17_ptz_sector',
+      '/arcgis/17_ptz_sector',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/arcgis/19_tdt_zoom': RouteRecordInfo<
+      '/arcgis/19_tdt_zoom',
+      '/arcgis/19_tdt_zoom',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/arcgis/2_custom-popup': RouteRecordInfo<
       '/arcgis/2_custom-popup',
       '/arcgis/2_custom-popup',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/arcgis/20_dual_view': RouteRecordInfo<
+      '/arcgis/20_dual_view',
+      '/arcgis/20_dual_view',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -160,6 +230,13 @@ declare module 'vue-router/auto-routes' {
     '/arcgis/8_camera_view': RouteRecordInfo<
       '/arcgis/8_camera_view',
       '/arcgis/8_camera_view',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/arcgis/9_route_planner': RouteRecordInfo<
+      '/arcgis/9_route_planner',
+      '/arcgis/9_route_planner',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -234,6 +311,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/cesium/dsm-terrain/': RouteRecordInfo<
+      '/cesium/dsm-terrain/',
+      '/cesium/dsm-terrain',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/cesium/load-geojson/': RouteRecordInfo<
       '/cesium/load-geojson/',
       '/cesium/load-geojson',
@@ -276,9 +360,37 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/cesium/track-play/': RouteRecordInfo<
+      '/cesium/track-play/',
+      '/cesium/track-play',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/comp/code-block-demo/': RouteRecordInfo<
       '/comp/code-block-demo/',
       '/comp/code-block-demo',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/comp/copy-text-demo/': RouteRecordInfo<
+      '/comp/copy-text-demo/',
+      '/comp/copy-text-demo',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/comp/draggable-marquee-demo/': RouteRecordInfo<
+      '/comp/draggable-marquee-demo/',
+      '/comp/draggable-marquee-demo',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/comp/draggable-panel-demo/': RouteRecordInfo<
+      '/comp/draggable-panel-demo/',
+      '/comp/draggable-panel-demo',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -290,9 +402,23 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/comp/konva-annotation-pro-demo/': RouteRecordInfo<
+      '/comp/konva-annotation-pro-demo/',
+      '/comp/konva-annotation-pro-demo',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/comp/konva-draw/': RouteRecordInfo<
       '/comp/konva-draw/',
       '/comp/konva-draw',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/comp/lazy-img-demo/': RouteRecordInfo<
+      '/comp/lazy-img-demo/',
+      '/comp/lazy-img-demo',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -311,9 +437,30 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/comp/slide-verify-demo/': RouteRecordInfo<
+      '/comp/slide-verify-demo/',
+      '/comp/slide-verify-demo',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/comp/upload-file-demo/': RouteRecordInfo<
       '/comp/upload-file-demo/',
       '/comp/upload-file-demo',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/comp/water-mark-demo/': RouteRecordInfo<
+      '/comp/water-mark-demo/',
+      '/comp/water-mark-demo',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/feat/auto-scroll-demo/': RouteRecordInfo<
+      '/feat/auto-scroll-demo/',
+      '/feat/auto-scroll-demo',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -335,6 +482,13 @@ declare module 'vue-router/auto-routes' {
     '/feat/charts-roll/components/table-roll': RouteRecordInfo<
       '/feat/charts-roll/components/table-roll',
       '/feat/charts-roll/components/table-roll',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/feat/coord-tools/': RouteRecordInfo<
+      '/feat/coord-tools/',
+      '/feat/coord-tools',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -381,6 +535,20 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/feat/sse-demo/': RouteRecordInfo<
+      '/feat/sse-demo/',
+      '/feat/sse-demo',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/feat/version-check-demo/': RouteRecordInfo<
+      '/feat/version-check-demo/',
+      '/feat/version-check-demo',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/feat/video-player/dh-sdk-player': RouteRecordInfo<
       '/feat/video-player/dh-sdk-player',
       '/feat/video-player/dh-sdk-player',
@@ -412,6 +580,13 @@ declare module 'vue-router/auto-routes' {
     '/feat/video-player/xg-player': RouteRecordInfo<
       '/feat/video-player/xg-player',
       '/feat/video-player/xg-player',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/feat/websocket-demo/': RouteRecordInfo<
+      '/feat/websocket-demo/',
+      '/feat/websocket-demo',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -658,9 +833,89 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
+    'src/pages/arcgis/10_route_draw.vue': {
+      routes:
+        | '/arcgis/10_route_draw'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/arcgis/11_track_play.vue': {
+      routes:
+        | '/arcgis/11_track_play'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/arcgis/12_layer_tree.vue': {
+      routes:
+        | '/arcgis/12_layer_tree'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/arcgis/13_swipe_compare.vue': {
+      routes:
+        | '/arcgis/13_swipe_compare'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/arcgis/14_region_highlight.vue': {
+      routes:
+        | '/arcgis/14_region_highlight'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/arcgis/15_visible_area.vue': {
+      routes:
+        | '/arcgis/15_visible_area'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/arcgis/16_map_thumbnail.vue': {
+      routes:
+        | '/arcgis/16_map_thumbnail'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/arcgis/17_ptz_sector.vue': {
+      routes:
+        | '/arcgis/17_ptz_sector'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/arcgis/19_tdt_zoom.vue': {
+      routes:
+        | '/arcgis/19_tdt_zoom'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
     'src/pages/arcgis/2_custom-popup.vue': {
       routes:
         | '/arcgis/2_custom-popup'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/arcgis/20_dual_view.vue': {
+      routes:
+        | '/arcgis/20_dual_view'
       views:
         | never
       pathParamNames:
@@ -709,6 +964,14 @@ declare module 'vue-router/auto-routes' {
     'src/pages/arcgis/8_camera_view.vue': {
       routes:
         | '/arcgis/8_camera_view'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/arcgis/9_route_planner.vue': {
+      routes:
+        | '/arcgis/9_route_planner'
       views:
         | never
       pathParamNames:
@@ -794,6 +1057,14 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
+    'src/pages/cesium/dsm-terrain/index.vue': {
+      routes:
+        | '/cesium/dsm-terrain/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
     'src/pages/cesium/load-geojson/index.vue': {
       routes:
         | '/cesium/load-geojson/'
@@ -842,9 +1113,41 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
+    'src/pages/cesium/track-play/index.vue': {
+      routes:
+        | '/cesium/track-play/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
     'src/pages/comp/code-block-demo/index.vue': {
       routes:
         | '/comp/code-block-demo/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/comp/copy-text-demo/index.vue': {
+      routes:
+        | '/comp/copy-text-demo/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/comp/draggable-marquee-demo/index.vue': {
+      routes:
+        | '/comp/draggable-marquee-demo/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/comp/draggable-panel-demo/index.vue': {
+      routes:
+        | '/comp/draggable-panel-demo/'
       views:
         | never
       pathParamNames:
@@ -858,9 +1161,25 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
+    'src/pages/comp/konva-annotation-pro-demo/index.vue': {
+      routes:
+        | '/comp/konva-annotation-pro-demo/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
     'src/pages/comp/konva-draw/index.vue': {
       routes:
         | '/comp/konva-draw/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/comp/lazy-img-demo/index.vue': {
+      routes:
+        | '/comp/lazy-img-demo/'
       views:
         | never
       pathParamNames:
@@ -882,9 +1201,33 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
+    'src/pages/comp/slide-verify-demo/index.vue': {
+      routes:
+        | '/comp/slide-verify-demo/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
     'src/pages/comp/upload-file-demo/index.vue': {
       routes:
         | '/comp/upload-file-demo/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/comp/water-mark-demo/index.vue': {
+      routes:
+        | '/comp/water-mark-demo/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/feat/auto-scroll-demo/index.vue': {
+      routes:
+        | '/feat/auto-scroll-demo/'
       views:
         | never
       pathParamNames:
@@ -909,6 +1252,14 @@ declare module 'vue-router/auto-routes' {
     'src/pages/feat/charts-roll/components/table-roll.vue': {
       routes:
         | '/feat/charts-roll/components/table-roll'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/feat/coord-tools/index.vue': {
+      routes:
+        | '/feat/coord-tools/'
       views:
         | never
       pathParamNames:
@@ -962,6 +1313,22 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
+    'src/pages/feat/sse-demo/index.vue': {
+      routes:
+        | '/feat/sse-demo/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/feat/version-check-demo/index.vue': {
+      routes:
+        | '/feat/version-check-demo/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
     'src/pages/feat/video-player/dh-sdk-player.vue': {
       routes:
         | '/feat/video-player/dh-sdk-player'
@@ -997,6 +1364,14 @@ declare module 'vue-router/auto-routes' {
     'src/pages/feat/video-player/xg-player.vue': {
       routes:
         | '/feat/video-player/xg-player'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/feat/websocket-demo/index.vue': {
+      routes:
+        | '/feat/websocket-demo/'
       views:
         | never
       pathParamNames:

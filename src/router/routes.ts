@@ -195,6 +195,48 @@ export const routes: RouteItem[] = [
           title: 'Konva图片标注（todo）',
         },
       },
+      {
+        path: '/comp/konva-annotation-pro-demo',
+        meta: {
+          title: 'Konva 标注增强',
+        },
+      },
+      {
+        path: '/comp/copy-text-demo',
+        meta: {
+          title: '复制文本',
+        },
+      },
+      {
+        path: '/comp/lazy-img-demo',
+        meta: {
+          title: '懒加载图片',
+        },
+      },
+      {
+        path: '/comp/slide-verify-demo',
+        meta: {
+          title: '滑块验证',
+        },
+      },
+      {
+        path: '/comp/water-mark-demo',
+        meta: {
+          title: '全屏水印',
+        },
+      },
+      {
+        path: '/comp/draggable-marquee-demo',
+        meta: {
+          title: '跑马灯提示条',
+        },
+      },
+      {
+        path: '/comp/draggable-panel-demo',
+        meta: {
+          title: '可拖拽面板',
+        },
+      },
     ],
   },
   {
@@ -284,6 +326,36 @@ export const routes: RouteItem[] = [
           title: '二维码生成',
         },
       },
+      {
+        path: '/feat/sse-demo',
+        meta: {
+          title: 'SSE 连接',
+        },
+      },
+      {
+        path: '/feat/websocket-demo',
+        meta: {
+          title: 'WebSocket 封装',
+        },
+      },
+      {
+        path: '/feat/version-check-demo',
+        meta: {
+          title: '版本更新检测',
+        },
+      },
+      {
+        path: '/feat/coord-tools',
+        meta: {
+          title: '坐标解析与转换',
+        },
+      },
+      {
+        path: '/feat/auto-scroll-demo',
+        meta: {
+          title: '恒速自动滚动',
+        },
+      },
     ],
   },
   {
@@ -362,6 +434,18 @@ export const routes: RouteItem[] = [
           title: '无人机视频监控',
         },
       },
+      {
+        path: '/cesium/dsm-terrain',
+        meta: {
+          title: 'DSM 地形探测',
+        },
+      },
+      {
+        path: '/cesium/track-play',
+        meta: {
+          title: '轨迹回放',
+        },
+      },
     ],
   },
   {
@@ -417,6 +501,72 @@ export const routes: RouteItem[] = [
         path: '/arcgis/8_camera_view',
         meta: {
           title: '相机视角控制',
+        },
+      },
+      {
+        path: '/arcgis/9_route_planner',
+        meta: {
+          title: '航线规划（2D）',
+        },
+      },
+      {
+        path: '/arcgis/10_route_draw',
+        meta: {
+          title: '航线绘制（2D）',
+        },
+      },
+      {
+        path: '/arcgis/11_track_play',
+        meta: {
+          title: '轨迹回放（2D）',
+        },
+      },
+      {
+        path: '/arcgis/17_ptz_sector',
+        meta: {
+          title: '云台可视域扇形',
+        },
+      },
+      {
+        path: '/arcgis/12_layer_tree',
+        meta: {
+          title: '图层树控制',
+        },
+      },
+      {
+        path: '/arcgis/13_swipe_compare',
+        meta: {
+          title: '图层卷帘对比',
+        },
+      },
+      {
+        path: '/arcgis/14_region_highlight',
+        meta: {
+          title: '区域高亮',
+        },
+      },
+      {
+        path: '/arcgis/15_visible_area',
+        meta: {
+          title: '视域分析（真实地形）',
+        },
+      },
+      {
+        path: '/arcgis/16_map_thumbnail',
+        meta: {
+          title: '影像缩略图直出',
+        },
+      },
+      {
+        path: '/arcgis/19_tdt_zoom',
+        meta: {
+          title: '天地图超18级缩放',
+        },
+      },
+      {
+        path: '/arcgis/20_dual_view',
+        meta: {
+          title: '2D/3D 双视图',
         },
       },
     ],

@@ -11,17 +11,23 @@ declare global {
   const DATE_TIME_KEYS: typeof import('./constants/index').DATE_TIME_KEYS
   const DATE_TIME_RANGE: typeof import('./constants/index').DATE_TIME_RANGE
   const DEFAULT_CESIUM_ID: typeof import('./constants/index').DEFAULT_CESIUM_ID
+  const DEMO_TRACK: typeof import('./constants/demo-track').DEMO_TRACK
+  const DEMO_TRACK_ALTITUDE: typeof import('./constants/demo-track').DEMO_TRACK_ALTITUDE
+  const DEMO_TRACK_CUMULATIVE: typeof import('./constants/demo-track').DEMO_TRACK_CUMULATIVE
+  const DEMO_TRACK_TOTAL_METERS: typeof import('./constants/demo-track').DEMO_TRACK_TOTAL_METERS
   const EffectScope: typeof import('vue').EffectScope
   const ElMessage: typeof import('element-plus/es').ElMessage
   const ElMessageBox: typeof import('element-plus/es').ElMessageBox
   const Emitter: typeof import('./hooks/emitter').Emitter
   const Local: typeof import('./utils/storage').Local
   const QUERY_TAG_NAME: typeof import('./constants/index').QUERY_TAG_NAME
+  const REGION_MASK_LAYER_ID: typeof import('./hooks/arcgis/region-highlight').REGION_MASK_LAYER_ID
   const Session: typeof import('./utils/storage').Session
   const acceptHMRUpdate: typeof import('pinia').acceptHMRUpdate
   const asyncComputed: typeof import('@vueuse/core').asyncComputed
   const autoResetRef: typeof import('@vueuse/core').autoResetRef
   const autoUpdate: typeof import('./utils/update').autoUpdate
+  const buildExportThumbnailUrl: typeof import('./utils/arcgis-thumbnail').buildExportThumbnailUrl
   const checkUpdate: typeof import('./utils/update').checkUpdate
   const computed: typeof import('vue').computed
   const computedAsync: typeof import('@vueuse/core').computedAsync
@@ -32,6 +38,7 @@ declare global {
   const controlledRef: typeof import('@vueuse/core').controlledRef
   const createApp: typeof import('vue').createApp
   const createDisposableDirective: typeof import('@vueuse/core').createDisposableDirective
+  const createEllipsoidProvider: typeof import('./utils/dsm-terrain').createEllipsoidProvider
   const createEventHook: typeof import('@vueuse/core').createEventHook
   const createGlobalState: typeof import('@vueuse/core').createGlobalState
   const createInjectionState: typeof import('@vueuse/core').createInjectionState
@@ -41,6 +48,8 @@ declare global {
   const createRef: typeof import('@vueuse/core').createRef
   const createReusableTemplate: typeof import('@vueuse/core').createReusableTemplate
   const createSharedComposable: typeof import('@vueuse/core').createSharedComposable
+  const createTdtLayer: typeof import('./hooks/arcgis/tdt-zoom').createTdtLayer
+  const createTdtTileInfo: typeof import('./hooks/arcgis/tdt-zoom').createTdtTileInfo
   const createTemplatePromise: typeof import('@vueuse/core').createTemplatePromise
   const createUnrefFn: typeof import('@vueuse/core').createUnrefFn
   const customRef: typeof import('vue').customRef
@@ -51,15 +60,22 @@ declare global {
   const defineComponent: typeof import('vue').defineComponent
   const definePage: typeof import('vue-router/experimental').definePage
   const defineStore: typeof import('pinia').defineStore
+  const describeMeta: typeof import('./utils/dsm-terrain').describeMeta
   const eagerComputed: typeof import('@vueuse/core').eagerComputed
   const effectScope: typeof import('vue').effectScope
   const eleRegexValidate: typeof import('./utils/validate').eleRegexValidate
   const extendRef: typeof import('@vueuse/core').extendRef
+  const extendViewLods: typeof import('./hooks/arcgis/tdt-zoom').extendViewLods
+  const extractAssetSignature: typeof import('./hooks/use-version-check').extractAssetSignature
+  const fetchVersionSignature: typeof import('./hooks/use-version-check').fetchVersionSignature
   const flatArr: typeof import('./utils/tool-functions').flatArr
+  const formatCoord: typeof import('./utils/parse-lng-lat').formatCoord
+  const gcj02ToWgs84: typeof import('./utils/coord-transform').gcj02ToWgs84
   const getActivePinia: typeof import('pinia').getActivePinia
   const getCurrentInstance: typeof import('vue').getCurrentInstance
   const getCurrentScope: typeof import('vue').getCurrentScope
   const getCurrentWatcher: typeof import('vue').getCurrentWatcher
+  const getVisibleDistance: typeof import('./hooks/arcgis/draw-sector').getVisibleDistance
   const h: typeof import('vue').h
   const ignorableWatch: typeof import('@vueuse/core').ignorableWatch
   const info_regex: typeof import('./utils/validate').info_regex
@@ -82,6 +98,7 @@ declare global {
   const mapWritableState: typeof import('pinia').mapWritableState
   const markRaw: typeof import('vue').markRaw
   const nextTick: typeof import('vue').nextTick
+  const normalizeTerrainUrl: typeof import('./utils/dsm-terrain').normalizeTerrainUrl
   const onActivated: typeof import('vue').onActivated
   const onBeforeMount: typeof import('vue').onBeforeMount
   const onBeforeRouteLeave: typeof import('vue-router').onBeforeRouteLeave
@@ -103,6 +120,8 @@ declare global {
   const onUnmounted: typeof import('vue').onUnmounted
   const onUpdated: typeof import('vue').onUpdated
   const onWatcherCleanup: typeof import('vue').onWatcherCleanup
+  const outOfChina: typeof import('./utils/coord-transform').outOfChina
+  const parseLngLat: typeof import('./utils/parse-lng-lat').parseLngLat
   const pausableWatch: typeof import('@vueuse/core').pausableWatch
   const preferredDark: typeof import('./hooks/dark').preferredDark
   const provide: typeof import('vue').provide
@@ -124,7 +143,9 @@ declare global {
   const regexTest: typeof import('./utils/validate').regexTest
   const request: typeof import('./utils/request').default
   const resolveComponent: typeof import('vue').resolveComponent
+  const resolveTerrainProvider: typeof import('./utils/dsm-terrain').resolveTerrainProvider
   const saveFile: typeof import('./utils/tool-functions').saveFile
+  const sectorSymbol: typeof import('./hooks/arcgis/draw-sector').sectorSymbol
   const setActivePinia: typeof import('pinia').setActivePinia
   const setMapStoreSuffix: typeof import('pinia').setMapStoreSuffix
   const shallowReactive: typeof import('vue').shallowReactive
@@ -156,6 +177,7 @@ declare global {
   const useAnimate: typeof import('@vueuse/core').useAnimate
   const useArcgis: typeof import('./hooks/arcgis/map').useArcgis
   const useArcgis3D: typeof import('./hooks/arcgis/map').useArcgis3D
+  const useArcgisDualView: typeof import('./hooks/arcgis/dual-view').useArcgisDualView
   const useArrayDifference: typeof import('@vueuse/core').useArrayDifference
   const useArrayEvery: typeof import('@vueuse/core').useArrayEvery
   const useArrayFilter: typeof import('@vueuse/core').useArrayFilter
@@ -171,6 +193,7 @@ declare global {
   const useAsyncQueue: typeof import('@vueuse/core').useAsyncQueue
   const useAsyncState: typeof import('@vueuse/core').useAsyncState
   const useAttrs: typeof import('vue').useAttrs
+  const useAutoScroll: typeof import('./hooks/use-auto-scroll').useAutoScroll
   const useBase64: typeof import('@vueuse/core').useBase64
   const useBattery: typeof import('@vueuse/core').useBattery
   const useBluetooth: typeof import('@vueuse/core').useBluetooth
@@ -205,6 +228,8 @@ declare global {
   const useDisplayMedia: typeof import('@vueuse/core').useDisplayMedia
   const useDocumentVisibility: typeof import('@vueuse/core').useDocumentVisibility
   const useDraggable: typeof import('@vueuse/core').useDraggable
+  const useDraggablePanel: typeof import('./hooks/use-draggable-panel').useDraggablePanel
+  const useDrawSector: typeof import('./hooks/arcgis/draw-sector').useDrawSector
   const useDropZone: typeof import('@vueuse/core').useDropZone
   const useEditor: typeof import('./hooks/arcgis/editor').useEditor
   const useElTableScroll: typeof import('./hooks/el-table-scroll').useElTableScroll
@@ -280,10 +305,12 @@ declare global {
   const usePrevious: typeof import('@vueuse/core').usePrevious
   const useRafFn: typeof import('@vueuse/core').useRafFn
   const useRefHistory: typeof import('@vueuse/core').useRefHistory
+  const useRegionHighlight: typeof import('./hooks/arcgis/region-highlight').useRegionHighlight
   const useRequest: typeof import('./hooks/vue-request').useRequest
   const useResizeObserver: typeof import('@vueuse/core').useResizeObserver
   const useRoute: typeof import('vue-router').useRoute
   const useRouter: typeof import('vue-router').useRouter
+  const useSSE: typeof import('./hooks/use-sse').useSSE
   const useSSRWidth: typeof import('@vueuse/core').useSSRWidth
   const useScreenOrientation: typeof import('@vueuse/core').useScreenOrientation
   const useScreenSafeArea: typeof import('@vueuse/core').useScreenSafeArea
@@ -326,15 +353,18 @@ declare global {
   const useToNumber: typeof import('@vueuse/core').useToNumber
   const useToString: typeof import('@vueuse/core').useToString
   const useToggle: typeof import('@vueuse/core').useToggle
+  const useTrackPlayer: typeof import('./hooks/use-track-player').useTrackPlayer
   const useTransition: typeof import('@vueuse/core').useTransition
   const useUrlSearchParams: typeof import('@vueuse/core').useUrlSearchParams
   const useUserMedia: typeof import('@vueuse/core').useUserMedia
   const useUserStore: typeof import('./store/user').useUserStore
   const useVModel: typeof import('@vueuse/core').useVModel
   const useVModels: typeof import('@vueuse/core').useVModels
+  const useVersionCheck: typeof import('./hooks/use-version-check').useVersionCheck
   const useVibrate: typeof import('@vueuse/core').useVibrate
   const useVideoCapture: typeof import('./hooks/player-utils').useVideoCapture
   const useVirtualList: typeof import('@vueuse/core').useVirtualList
+  const useVisibleArea: typeof import('./hooks/arcgis/visible-area').useVisibleArea
   const useWakeLock: typeof import('@vueuse/core').useWakeLock
   const useWebMCP: typeof import('@vueuse/core').useWebMCP
   const useWebNotification: typeof import('@vueuse/core').useWebNotification
@@ -344,6 +374,7 @@ declare global {
   const useWindowFocus: typeof import('@vueuse/core').useWindowFocus
   const useWindowScroll: typeof import('@vueuse/core').useWindowScroll
   const useWindowSize: typeof import('@vueuse/core').useWindowSize
+  const useWs: typeof import('./hooks/use-websocket').useWs
   const watch: typeof import('vue').watch
   const watchArray: typeof import('@vueuse/core').watchArray
   const watchAtMost: typeof import('@vueuse/core').watchAtMost
@@ -359,6 +390,7 @@ declare global {
   const watchThrottled: typeof import('@vueuse/core').watchThrottled
   const watchTriggerable: typeof import('@vueuse/core').watchTriggerable
   const watchWithFilter: typeof import('@vueuse/core').watchWithFilter
+  const wgs84ToGcj02: typeof import('./utils/coord-transform').wgs84ToGcj02
   const whenever: typeof import('@vueuse/core').whenever
 }
 // for type re-export
@@ -366,6 +398,42 @@ declare global {
   // @ts-ignore
   export type { Component, Slot, Slots, ComponentPublicInstance, ComputedRef, DirectiveBinding, ExtractDefaultPropTypes, ExtractPropTypes, ExtractPublicPropTypes, InjectionKey, PropType, Ref, ShallowRef, MaybeRef, MaybeRefOrGetter, VNode, WritableComputedRef } from 'vue'
   import('vue')
+  // @ts-ignore
+  export type { Ptz, DrawSectorOptions } from './hooks/arcgis/draw-sector'
+  import('./hooks/arcgis/draw-sector')
+  // @ts-ignore
+  export type { DualViewMode, DualViewOptions } from './hooks/arcgis/dual-view'
+  import('./hooks/arcgis/dual-view')
+  // @ts-ignore
+  export type { VisibleAreaResult } from './hooks/arcgis/visible-area'
+  import('./hooks/arcgis/visible-area')
+  // @ts-ignore
+  export type { AutoScrollOptions } from './hooks/use-auto-scroll'
+  import('./hooks/use-auto-scroll')
+  // @ts-ignore
+  export type { DraggablePanelOptions } from './hooks/use-draggable-panel'
+  import('./hooks/use-draggable-panel')
+  // @ts-ignore
+  export type { UseSSEOptions } from './hooks/use-sse'
+  import('./hooks/use-sse')
+  // @ts-ignore
+  export type { TrackPlayerPosition, TrackPlayerOptions } from './hooks/use-track-player'
+  import('./hooks/use-track-player')
+  // @ts-ignore
+  export type { UseVersionCheckOptions } from './hooks/use-version-check'
+  import('./hooks/use-version-check')
+  // @ts-ignore
+  export type { WsHeartbeatOptions, WsAutoReconnectOptions, UseWsOptions } from './hooks/use-websocket'
+  import('./hooks/use-websocket')
+  // @ts-ignore
+  export type { ThumbnailOptions, ThumbnailInfo } from './utils/arcgis-thumbnail'
+  import('./utils/arcgis-thumbnail')
+  // @ts-ignore
+  export type { ElevationMeta, TerrainFormat, ResolveResult } from './utils/dsm-terrain'
+  import('./utils/dsm-terrain')
+  // @ts-ignore
+  export type { ParsedPoint, ParseIssue, ParseResult } from './utils/parse-lng-lat'
+  import('./utils/parse-lng-lat')
 }
 
 // for vue template auto import
@@ -375,16 +443,20 @@ declare module 'vue' {
   interface ComponentCustomProperties {
     readonly DATE_TIME_KEYS: UnwrapRef<typeof import('./constants/index')['DATE_TIME_KEYS']>
     readonly DATE_TIME_RANGE: UnwrapRef<typeof import('./constants/index')['DATE_TIME_RANGE']>
+    readonly DEMO_TRACK: UnwrapRef<typeof import('./constants/demo-track')['DEMO_TRACK']>
+    readonly DEMO_TRACK_ALTITUDE: UnwrapRef<typeof import('./constants/demo-track')['DEMO_TRACK_ALTITUDE']>
+    readonly DEMO_TRACK_CUMULATIVE: UnwrapRef<typeof import('./constants/demo-track')['DEMO_TRACK_CUMULATIVE']>
+    readonly DEMO_TRACK_TOTAL_METERS: UnwrapRef<typeof import('./constants/demo-track')['DEMO_TRACK_TOTAL_METERS']>
     readonly EffectScope: UnwrapRef<typeof import('vue')['EffectScope']>
-    readonly ElMessage: UnwrapRef<typeof import('element-plus/es')['ElMessage']>
-    readonly ElMessageBox: UnwrapRef<typeof import('element-plus/es')['ElMessageBox']>
     readonly Emitter: UnwrapRef<typeof import('./hooks/emitter')['Emitter']>
     readonly Local: UnwrapRef<typeof import('./utils/storage')['Local']>
     readonly QUERY_TAG_NAME: UnwrapRef<typeof import('./constants/index')['QUERY_TAG_NAME']>
+    readonly REGION_MASK_LAYER_ID: UnwrapRef<typeof import('./hooks/arcgis/region-highlight')['REGION_MASK_LAYER_ID']>
     readonly Session: UnwrapRef<typeof import('./utils/storage')['Session']>
     readonly acceptHMRUpdate: UnwrapRef<typeof import('pinia')['acceptHMRUpdate']>
     readonly asyncComputed: UnwrapRef<typeof import('@vueuse/core')['asyncComputed']>
     readonly autoResetRef: UnwrapRef<typeof import('@vueuse/core')['autoResetRef']>
+    readonly buildExportThumbnailUrl: UnwrapRef<typeof import('./utils/arcgis-thumbnail')['buildExportThumbnailUrl']>
     readonly computed: UnwrapRef<typeof import('vue')['computed']>
     readonly computedAsync: UnwrapRef<typeof import('@vueuse/core')['computedAsync']>
     readonly computedEager: UnwrapRef<typeof import('@vueuse/core')['computedEager']>
@@ -394,6 +466,7 @@ declare module 'vue' {
     readonly controlledRef: UnwrapRef<typeof import('@vueuse/core')['controlledRef']>
     readonly createApp: UnwrapRef<typeof import('vue')['createApp']>
     readonly createDisposableDirective: UnwrapRef<typeof import('@vueuse/core')['createDisposableDirective']>
+    readonly createEllipsoidProvider: UnwrapRef<typeof import('./utils/dsm-terrain')['createEllipsoidProvider']>
     readonly createEventHook: UnwrapRef<typeof import('@vueuse/core')['createEventHook']>
     readonly createGlobalState: UnwrapRef<typeof import('@vueuse/core')['createGlobalState']>
     readonly createInjectionState: UnwrapRef<typeof import('@vueuse/core')['createInjectionState']>
@@ -403,6 +476,8 @@ declare module 'vue' {
     readonly createRef: UnwrapRef<typeof import('@vueuse/core')['createRef']>
     readonly createReusableTemplate: UnwrapRef<typeof import('@vueuse/core')['createReusableTemplate']>
     readonly createSharedComposable: UnwrapRef<typeof import('@vueuse/core')['createSharedComposable']>
+    readonly createTdtLayer: UnwrapRef<typeof import('./hooks/arcgis/tdt-zoom')['createTdtLayer']>
+    readonly createTdtTileInfo: UnwrapRef<typeof import('./hooks/arcgis/tdt-zoom')['createTdtTileInfo']>
     readonly createTemplatePromise: UnwrapRef<typeof import('@vueuse/core')['createTemplatePromise']>
     readonly createUnrefFn: UnwrapRef<typeof import('@vueuse/core')['createUnrefFn']>
     readonly customRef: UnwrapRef<typeof import('vue')['customRef']>
@@ -413,15 +488,22 @@ declare module 'vue' {
     readonly defineComponent: UnwrapRef<typeof import('vue')['defineComponent']>
     readonly definePage: UnwrapRef<typeof import('vue-router/experimental')['definePage']>
     readonly defineStore: UnwrapRef<typeof import('pinia')['defineStore']>
+    readonly describeMeta: UnwrapRef<typeof import('./utils/dsm-terrain')['describeMeta']>
     readonly eagerComputed: UnwrapRef<typeof import('@vueuse/core')['eagerComputed']>
     readonly effectScope: UnwrapRef<typeof import('vue')['effectScope']>
     readonly eleRegexValidate: UnwrapRef<typeof import('./utils/validate')['eleRegexValidate']>
     readonly extendRef: UnwrapRef<typeof import('@vueuse/core')['extendRef']>
+    readonly extendViewLods: UnwrapRef<typeof import('./hooks/arcgis/tdt-zoom')['extendViewLods']>
+    readonly extractAssetSignature: UnwrapRef<typeof import('./hooks/use-version-check')['extractAssetSignature']>
+    readonly fetchVersionSignature: UnwrapRef<typeof import('./hooks/use-version-check')['fetchVersionSignature']>
     readonly flatArr: UnwrapRef<typeof import('./utils/tool-functions')['flatArr']>
+    readonly formatCoord: UnwrapRef<typeof import('./utils/parse-lng-lat')['formatCoord']>
+    readonly gcj02ToWgs84: UnwrapRef<typeof import('./utils/coord-transform')['gcj02ToWgs84']>
     readonly getActivePinia: UnwrapRef<typeof import('pinia')['getActivePinia']>
     readonly getCurrentInstance: UnwrapRef<typeof import('vue')['getCurrentInstance']>
     readonly getCurrentScope: UnwrapRef<typeof import('vue')['getCurrentScope']>
     readonly getCurrentWatcher: UnwrapRef<typeof import('vue')['getCurrentWatcher']>
+    readonly getVisibleDistance: UnwrapRef<typeof import('./hooks/arcgis/draw-sector')['getVisibleDistance']>
     readonly h: UnwrapRef<typeof import('vue')['h']>
     readonly ignorableWatch: UnwrapRef<typeof import('@vueuse/core')['ignorableWatch']>
     readonly info_regex: UnwrapRef<typeof import('./utils/validate')['info_regex']>
@@ -444,6 +526,7 @@ declare module 'vue' {
     readonly mapWritableState: UnwrapRef<typeof import('pinia')['mapWritableState']>
     readonly markRaw: UnwrapRef<typeof import('vue')['markRaw']>
     readonly nextTick: UnwrapRef<typeof import('vue')['nextTick']>
+    readonly normalizeTerrainUrl: UnwrapRef<typeof import('./utils/dsm-terrain')['normalizeTerrainUrl']>
     readonly onActivated: UnwrapRef<typeof import('vue')['onActivated']>
     readonly onBeforeMount: UnwrapRef<typeof import('vue')['onBeforeMount']>
     readonly onBeforeRouteLeave: UnwrapRef<typeof import('vue-router')['onBeforeRouteLeave']>
@@ -465,6 +548,8 @@ declare module 'vue' {
     readonly onUnmounted: UnwrapRef<typeof import('vue')['onUnmounted']>
     readonly onUpdated: UnwrapRef<typeof import('vue')['onUpdated']>
     readonly onWatcherCleanup: UnwrapRef<typeof import('vue')['onWatcherCleanup']>
+    readonly outOfChina: UnwrapRef<typeof import('./utils/coord-transform')['outOfChina']>
+    readonly parseLngLat: UnwrapRef<typeof import('./utils/parse-lng-lat')['parseLngLat']>
     readonly pausableWatch: UnwrapRef<typeof import('@vueuse/core')['pausableWatch']>
     readonly preferredDark: UnwrapRef<typeof import('./hooks/dark')['preferredDark']>
     readonly provide: UnwrapRef<typeof import('vue')['provide']>
@@ -486,7 +571,9 @@ declare module 'vue' {
     readonly regexTest: UnwrapRef<typeof import('./utils/validate')['regexTest']>
     readonly request: UnwrapRef<typeof import('./utils/request')['default']>
     readonly resolveComponent: UnwrapRef<typeof import('vue')['resolveComponent']>
+    readonly resolveTerrainProvider: UnwrapRef<typeof import('./utils/dsm-terrain')['resolveTerrainProvider']>
     readonly saveFile: UnwrapRef<typeof import('./utils/tool-functions')['saveFile']>
+    readonly sectorSymbol: UnwrapRef<typeof import('./hooks/arcgis/draw-sector')['sectorSymbol']>
     readonly setActivePinia: UnwrapRef<typeof import('pinia')['setActivePinia']>
     readonly setMapStoreSuffix: UnwrapRef<typeof import('pinia')['setMapStoreSuffix']>
     readonly shallowReactive: UnwrapRef<typeof import('vue')['shallowReactive']>
@@ -517,6 +604,7 @@ declare module 'vue' {
     readonly useAnimate: UnwrapRef<typeof import('@vueuse/core')['useAnimate']>
     readonly useArcgis3D: UnwrapRef<typeof import('./hooks/arcgis/map')['useArcgis3D']>
     readonly useArcgis: UnwrapRef<typeof import('./hooks/arcgis/map')['useArcgis']>
+    readonly useArcgisDualView: UnwrapRef<typeof import('./hooks/arcgis/dual-view')['useArcgisDualView']>
     readonly useArrayDifference: UnwrapRef<typeof import('@vueuse/core')['useArrayDifference']>
     readonly useArrayEvery: UnwrapRef<typeof import('@vueuse/core')['useArrayEvery']>
     readonly useArrayFilter: UnwrapRef<typeof import('@vueuse/core')['useArrayFilter']>
@@ -532,6 +620,7 @@ declare module 'vue' {
     readonly useAsyncQueue: UnwrapRef<typeof import('@vueuse/core')['useAsyncQueue']>
     readonly useAsyncState: UnwrapRef<typeof import('@vueuse/core')['useAsyncState']>
     readonly useAttrs: UnwrapRef<typeof import('vue')['useAttrs']>
+    readonly useAutoScroll: UnwrapRef<typeof import('./hooks/use-auto-scroll')['useAutoScroll']>
     readonly useBase64: UnwrapRef<typeof import('@vueuse/core')['useBase64']>
     readonly useBattery: UnwrapRef<typeof import('@vueuse/core')['useBattery']>
     readonly useBluetooth: UnwrapRef<typeof import('@vueuse/core')['useBluetooth']>
@@ -566,6 +655,8 @@ declare module 'vue' {
     readonly useDisplayMedia: UnwrapRef<typeof import('@vueuse/core')['useDisplayMedia']>
     readonly useDocumentVisibility: UnwrapRef<typeof import('@vueuse/core')['useDocumentVisibility']>
     readonly useDraggable: UnwrapRef<typeof import('@vueuse/core')['useDraggable']>
+    readonly useDraggablePanel: UnwrapRef<typeof import('./hooks/use-draggable-panel')['useDraggablePanel']>
+    readonly useDrawSector: UnwrapRef<typeof import('./hooks/arcgis/draw-sector')['useDrawSector']>
     readonly useDropZone: UnwrapRef<typeof import('@vueuse/core')['useDropZone']>
     readonly useEditor: UnwrapRef<typeof import('./hooks/arcgis/editor')['useEditor']>
     readonly useElTableScroll: UnwrapRef<typeof import('./hooks/el-table-scroll')['useElTableScroll']>
@@ -641,10 +732,12 @@ declare module 'vue' {
     readonly usePrevious: UnwrapRef<typeof import('@vueuse/core')['usePrevious']>
     readonly useRafFn: UnwrapRef<typeof import('@vueuse/core')['useRafFn']>
     readonly useRefHistory: UnwrapRef<typeof import('@vueuse/core')['useRefHistory']>
+    readonly useRegionHighlight: UnwrapRef<typeof import('./hooks/arcgis/region-highlight')['useRegionHighlight']>
     readonly useRequest: UnwrapRef<typeof import('./hooks/vue-request')['useRequest']>
     readonly useResizeObserver: UnwrapRef<typeof import('@vueuse/core')['useResizeObserver']>
     readonly useRoute: UnwrapRef<typeof import('vue-router')['useRoute']>
     readonly useRouter: UnwrapRef<typeof import('vue-router')['useRouter']>
+    readonly useSSE: UnwrapRef<typeof import('./hooks/use-sse')['useSSE']>
     readonly useSSRWidth: UnwrapRef<typeof import('@vueuse/core')['useSSRWidth']>
     readonly useScreenOrientation: UnwrapRef<typeof import('@vueuse/core')['useScreenOrientation']>
     readonly useScreenSafeArea: UnwrapRef<typeof import('@vueuse/core')['useScreenSafeArea']>
@@ -687,15 +780,18 @@ declare module 'vue' {
     readonly useToNumber: UnwrapRef<typeof import('@vueuse/core')['useToNumber']>
     readonly useToString: UnwrapRef<typeof import('@vueuse/core')['useToString']>
     readonly useToggle: UnwrapRef<typeof import('@vueuse/core')['useToggle']>
+    readonly useTrackPlayer: UnwrapRef<typeof import('./hooks/use-track-player')['useTrackPlayer']>
     readonly useTransition: UnwrapRef<typeof import('@vueuse/core')['useTransition']>
     readonly useUrlSearchParams: UnwrapRef<typeof import('@vueuse/core')['useUrlSearchParams']>
     readonly useUserMedia: UnwrapRef<typeof import('@vueuse/core')['useUserMedia']>
     readonly useUserStore: UnwrapRef<typeof import('./store/user')['useUserStore']>
     readonly useVModel: UnwrapRef<typeof import('@vueuse/core')['useVModel']>
     readonly useVModels: UnwrapRef<typeof import('@vueuse/core')['useVModels']>
+    readonly useVersionCheck: UnwrapRef<typeof import('./hooks/use-version-check')['useVersionCheck']>
     readonly useVibrate: UnwrapRef<typeof import('@vueuse/core')['useVibrate']>
     readonly useVideoCapture: UnwrapRef<typeof import('./hooks/player-utils')['useVideoCapture']>
     readonly useVirtualList: UnwrapRef<typeof import('@vueuse/core')['useVirtualList']>
+    readonly useVisibleArea: UnwrapRef<typeof import('./hooks/arcgis/visible-area')['useVisibleArea']>
     readonly useWakeLock: UnwrapRef<typeof import('@vueuse/core')['useWakeLock']>
     readonly useWebMCP: UnwrapRef<typeof import('@vueuse/core')['useWebMCP']>
     readonly useWebNotification: UnwrapRef<typeof import('@vueuse/core')['useWebNotification']>
@@ -705,6 +801,7 @@ declare module 'vue' {
     readonly useWindowFocus: UnwrapRef<typeof import('@vueuse/core')['useWindowFocus']>
     readonly useWindowScroll: UnwrapRef<typeof import('@vueuse/core')['useWindowScroll']>
     readonly useWindowSize: UnwrapRef<typeof import('@vueuse/core')['useWindowSize']>
+    readonly useWs: UnwrapRef<typeof import('./hooks/use-websocket')['useWs']>
     readonly watch: UnwrapRef<typeof import('vue')['watch']>
     readonly watchArray: UnwrapRef<typeof import('@vueuse/core')['watchArray']>
     readonly watchAtMost: UnwrapRef<typeof import('@vueuse/core')['watchAtMost']>
@@ -720,6 +817,7 @@ declare module 'vue' {
     readonly watchThrottled: UnwrapRef<typeof import('@vueuse/core')['watchThrottled']>
     readonly watchTriggerable: UnwrapRef<typeof import('@vueuse/core')['watchTriggerable']>
     readonly watchWithFilter: UnwrapRef<typeof import('@vueuse/core')['watchWithFilter']>
+    readonly wgs84ToGcj02: UnwrapRef<typeof import('./utils/coord-transform')['wgs84ToGcj02']>
     readonly whenever: UnwrapRef<typeof import('@vueuse/core')['whenever']>
   }
 }

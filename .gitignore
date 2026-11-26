@@ -11,3 +11,5 @@ src/components.d.ts
 src/typed-router.d.ts
 public/libs/cesium/
 public/libs/arcgis/
+
+_tmp/
