@@ -148,6 +148,8 @@ function addTdtLayers() {
     new UrlTemplateImageryProvider({
       url: `${tdtUrl}/DataServer?T=cia_w&x={x}&y={y}&l={z}&tk=${tdtToken}`,
       subdomains: tdtSubdomains,
+      // 标注层与影像层对称：不设的话 19+ 级会持续请求不存在的瓦片（404）
+      maximumLevel: 18,
     }),
   )
 }
