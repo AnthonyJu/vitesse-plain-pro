@@ -17,6 +17,12 @@
 
       <div class="mb-4px mt-8px text-12px">可视半径：{{ visibleRadius.toFixed(0) }}m</div>
 
+      <!-- 拖拽结束 hook 回传的完整 PTZ，接真实设备时直接拿这个对象调接口 -->
+      <div class="mt-8px rounded-4px bg-white/10 p-6px text-12px">
+        <div class="mb-2px text-#aaa">最近一次返回（onPtzChange）</div>
+        <code>{{ lastPtz ? JSON.stringify(lastPtz) : '拖拽扇形后显示' }}</code>
+      </div>
+
       <div class="mt-12px flex items-center justify-between">
         <span class="text-12px">跟随扇形拖拽</span>
         <el-switch v-model="draggable" />
@@ -68,7 +74,7 @@ const visibleRadius = computed(() => getVisibleDistance(ptz.value.t, height))
 const sectorLayer = new GraphicsLayer({ title: 'ptz-sector' })
 map.add(sectorLayer)
 
-const { draw, clear, onDragEnd, onDragStart, setDraggable } = useDrawSector({
+const { draw, clear, onPtzChange, onDragStart, setDraggable } = useDrawSector({
   view,
   layer: sectorLayer,
   ptz,
@@ -91,10 +97,12 @@ onDragStart.value = () => {
   isSectorDragging.value = true
 }
 
-// 拖拽结束视为一次 PTZ 下发完成：真实场景这里调 setPtz 接口，mock 场景直接记录
-onDragEnd.value = (panPos) => {
+// 拖拽结束拿到完整 PTZ：真实场景在这里调 setPtz(接口)，mock 场景只记录并展示
+const lastPtz = ref<Ptz>()
+onPtzChange.value = (next) => {
   isSectorDragging.value = false
-  pushLog(`SET wPanPos=${panPos}（拖拽下发）`)
+  lastPtz.value = next
+  pushLog(`SET p=${next.p} t=${next.t} z=${next.z}（拖拽返回）`)
 }
 
 // 面板拖动方位角滑块也模拟下发，与真实数据流一致；
@@ -107,6 +115,8 @@ watch(() => ptz.value.p, (p, old) => {
 
 // 日志初始提示
 onMounted(() => {
+  // 初始视野必须放大：默认 zoom 13 时 141m 的扇形只有 7px 半径，既看不见也拖不到
+  view.goTo({ center: [120.38, 36.06], zoom: 18 }, { duration: 0 })
   pushLog('云台在线，初始 p=45 t=30 z=1')
   draw()
   setDraggable(true)

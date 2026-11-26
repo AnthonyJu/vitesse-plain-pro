@@ -83,8 +83,8 @@ export function useDrawSector({
   // 拖拽事件句柄，跟随开关启停
   let dragHandle: __esri.WatchHandle | undefined
 
-  // 拖拽结束回调，由页面注册以模拟下发 PTZ
-  const onDragEnd = ref<((panPos: number) => void) | undefined>()
+  // 拖拽结束回调：把拖拽算出的完整 PTZ 交回调用方（接真实设备时在此调 setPtz 接口）
+  const onPtzChange = ref<((ptz: Ptz) => void) | undefined>()
   // 拖拽开始回调，页面用它区分"扇形拖拽"与"面板操作"两类 ptz.p 来源
   const onDragStart = ref<(() => void) | undefined>()
 
@@ -219,8 +219,12 @@ export function useDrawSector({
     else if (e.action === 'end' && isDragging) {
       isDragging = false
       view.container!.style.cursor = 'grab'
-      // 拖拽结束视为一次 PTZ 指令下发完成的时机
-      onDragEnd.value?.(Number(draggingAngle.toFixed(1)))
+      // 拖拽结束视为一次 PTZ 指令下达时机：回传完整 p/t/z，调用方直接拿去发接口
+      onPtzChange.value?.({
+        p: Number(draggingAngle.toFixed(1)),
+        t: ptz.value.t,
+        z: ptz.value.z,
+      })
     }
   }
 
@@ -262,8 +266,8 @@ export function useDrawSector({
     draw,
     /** 清空 */
     clear,
-    /** 拖拽结束回调引用：onDragEnd.value = (panPos) => {} */
-    onDragEnd,
+    /** 拖拽结束回调引用：onPtzChange.value = (ptz) => {}，ptz 为 { p, t, z } */
+    onPtzChange,
     /** 拖拽开始回调引用：onDragStart.value = () => {} */
     onDragStart,
     /** 开关扇形拖拽 */
