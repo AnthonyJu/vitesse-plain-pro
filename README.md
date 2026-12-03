@@ -177,6 +177,7 @@ pnpm build      # 产物输出到 VITE_OUT_DIR（默认 dist）
 ## 相关仓库
 
 - [vitesse-plain](https://github.com/AnthonyJu/vitesse-plain) — 同一技术栈的基础模板
+- [vitesse-plain-base](https://github.com/AnthonyJu/vitesse-plain-base) — 从本工程瘦身出的纯净基座（仅后台外壳，无演示页面）
 
 ## License
 
